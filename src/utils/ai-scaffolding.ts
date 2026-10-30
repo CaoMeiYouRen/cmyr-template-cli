@@ -6,6 +6,7 @@ import axios from 'axios'
 import AdmZip from 'adm-zip'
 import fs from 'fs-extra'
 import { REMOTES, GITHUB_API_URL } from './constants'
+import { copyL0Files } from './ai-l0-files'
 import { AiL0Selection, AiScaffoldingManifest, AiSourceConfig, TemplateCliConfig } from '@/types/interfaces'
 
 /**
@@ -194,10 +195,32 @@ export async function readL0Selection(sourceDir: string): Promise<AiL0Selection>
     if (!l0 || !Array.isArray(l0.skills) || !Array.isArray(l0.agents)) {
         throw new Error('AI 技能资产仓库 manifest.json 缺少有效的 l0Selection')
     }
-    return {
-        files: Array.isArray(l0.files) ? l0.files : [],
+    const selection: AiL0Selection = {
+        files: Array.isArray(l0.files) ? l0.files.filter((file: unknown) => typeof file === 'string') : [],
         skills: l0.skills,
         agents: l0.agents,
+    }
+    warnDeprecatedSelection(manifest?.deprecated, selection)
+    return selection
+}
+
+/**
+ * 告警 L0 精选清单中的已弃用资产
+ * 上游 manifest 的 deprecated 字段是分发清单的排除依据，命中说明上下游清单已不一致
+ *
+ * @param deprecated manifest.json 的 deprecated 字段
+ * @param selection L0 精选清单
+ */
+function warnDeprecatedSelection(deprecated: unknown, selection: AiL0Selection): void {
+    const record = deprecated as { skills?: unknown, agents?: unknown } | undefined
+    const deprecatedSkills = new Set(Array.isArray(record?.skills) ? record.skills : [])
+    const deprecatedAgents = new Set(Array.isArray(record?.agents) ? record.agents : [])
+    const conflicts = [
+        ...selection.skills.filter((skill) => deprecatedSkills.has(skill)).map((skill) => `skills/${skill}`),
+        ...selection.agents.filter((agent) => deprecatedAgents.has(agent)).map((agent) => `agents/${agent}`),
+    ]
+    if (conflicts.length > 0) {
+        console.warn(`警告: L0 精选清单包含已弃用资产，请同步上游 manifest: ${conflicts.join(', ')}`)
     }
 }
 
@@ -228,12 +251,12 @@ export async function computeFileHash(filePath: string): Promise<string> {
 
 /**
  * 复制 L0 精选技能/代理到目标项目 .github/skills、.github/agents
- * 复制过程中计算全部文件的 sha256 哈希
+ * 复制过程中计算全部文件的 sha256 哈希；L0 文件（如规范骨架）另行播种，不计入哈希
  *
  * @param sourceDir 源根目录
  * @param projectPath 目标项目路径
  * @param l0 L0 精选清单
- * @returns 相对项目根路径 -> sha256 哈希映射
+ * @returns 相对项目根路径 -> sha256 哈希映射（仅技能/代理）
  */
 export async function copyL0Selection(sourceDir: string, projectPath: string, l0: AiL0Selection): Promise<Record<string, string>> {
     const hashes: Record<string, string> = {}
@@ -267,6 +290,9 @@ export async function copyL0Selection(sourceDir: string, projectPath: string, l0
         const relativePath = `.github/agents/${agentName}.agent.md`
         hashes[relativePath] = await computeFileHash(targetAgentFile)
     }
+
+    // 播种精选文件（规范骨架等）：只补缺失，不覆盖项目已有内容
+    await copyL0Files(sourceDir, projectPath, l0.files)
 
     return hashes
 }
@@ -355,7 +381,8 @@ export async function verifyAiScaffolding(projectPath: string): Promise<AiScaffo
 
 /**
  * 更新目标项目 AI 基建快照
- * 重新获取资产源 → 清理已移除的精选项 → 复制覆盖 → 写入新清单
+ * 重新获取资产源 → 清理已移除的精选项 → 复制覆盖 → 播种缺失的 L0 文件 → 写入新清单
+ * L0 文件（规范骨架等）由项目自行维护，更新时只补缺失、不覆盖、不删除
  *
  * @param projectPath 目标项目路径
  * @param config CLI 全局配置

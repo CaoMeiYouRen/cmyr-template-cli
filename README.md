@@ -71,6 +71,9 @@ ct create
 | Windsurf | `.windsurfrules` | 可选 |
 
 - `AGENTS.md` - AI Agent 配置的单一信息源，包含项目结构、技术栈、开发规范等信息
+- `.github/skills/`、`.github/agents/` - 从资产仓库静态植入的 L0 技能与代理快照，并通过链接供 `.claude/`、`.opencode/`、`.agents/` 复用
+- `docs/standards/` - 上游规范骨架（仅在资产仓库的 `l0Selection.files` 中登记时播种，只补缺失、不覆盖项目内容）
+- `.ai/manifest.json` - 记录快照来源、L0 清单与文件哈希；已安装项目可用 `ct ai-update` 更新快照
 - `.claude/` - Claude Code 的设置、技能和代理目录
 - `.github/copilot-instructions.md` - GitHub Copilot 指令文件，引用 AGENTS.md
 - `.cursorrules` - Cursor 编辑器配置（可选）

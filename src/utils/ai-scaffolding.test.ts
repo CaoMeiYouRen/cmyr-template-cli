@@ -146,6 +146,45 @@ describe('readL0Selection', () => {
 
         await expect(readL0Selection(sourceDir)).rejects.toThrow('缺少有效的 l0Selection')
     })
+
+    it('should warn when l0Selection contains deprecated assets', async () => {
+        const sourceDir = path.join(tempRoot, 'assets-deprecated')
+        await fs.ensureDir(sourceDir)
+        await fs.writeJSON(path.join(sourceDir, 'manifest.json'), {
+            l0Selection: {
+                files: [],
+                skills: ['code-reviewer', 'backend-expert'],
+                agents: ['full-stack-master', 'release-manager'],
+            },
+            deprecated: {
+                skills: ['backend-expert'],
+                agents: ['release-manager'],
+            },
+        })
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => { /* noop */ })
+
+        const l0 = await readL0Selection(sourceDir)
+
+        expect(l0.skills).toEqual(['code-reviewer', 'backend-expert'])
+        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('skills/backend-expert'))
+        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('agents/release-manager'))
+        warnSpy.mockRestore()
+    })
+
+    it('should ignore non-string file entries', async () => {
+        const sourceDir = path.join(tempRoot, 'assets-files')
+        await fs.ensureDir(sourceDir)
+        await fs.writeJSON(path.join(sourceDir, 'manifest.json'), {
+            l0Selection: {
+                files: ['standards/gates.md', 1, null],
+                skills: [],
+                agents: [],
+            },
+        })
+
+        const l0 = await readL0Selection(sourceDir)
+        expect(l0.files).toEqual(['standards/gates.md'])
+    })
 })
 
 describe('readAgentsTemplate', () => {
@@ -313,9 +352,11 @@ describe('updateAiScaffolding', () => {
         await fs.writeFile(path.join(sourceDir, 'skills', 'new-skill', 'SKILL.md'), 'new')
         await fs.ensureDir(path.join(sourceDir, 'agents'))
         await fs.ensureDir(path.join(sourceDir, 'global'))
+        await fs.ensureDir(path.join(sourceDir, 'standards'))
+        await fs.writeFile(path.join(sourceDir, 'standards/gates.md'), '# gates')
         await fs.writeFile(path.join(sourceDir, 'manifest.json'), JSON.stringify({
             l0Selection: {
-                files: ['global/AGENTS.template.md'],
+                files: ['global/AGENTS.template.md', 'standards/gates.md'],
                 skills: ['old-skill', 'new-skill'],
                 agents: [],
             },
@@ -333,9 +374,13 @@ describe('updateAiScaffolding', () => {
         expect(await fs.pathExists(path.join(projectPath, '.github/skills/old-skill/SKILL.md'))).toBe(true)
         // 新技能已复制
         expect(await fs.pathExists(path.join(projectPath, '.github/skills/new-skill/SKILL.md'))).toBe(true)
+        // 规范骨架播种到 docs/standards，且不计入快照哈希
+        expect(await fs.readFile(path.join(projectPath, 'docs/standards/gates.md'), 'utf8')).toBe('# gates')
+        expect(await fs.pathExists(path.join(projectPath, 'global/AGENTS.template.md'))).toBe(false)
 
         const newManifest = await readAiManifest(projectPath)
         expect(newManifest?.l0Selection.skills).toEqual(['old-skill', 'new-skill'])
         expect(newManifest?.hashes['.github/skills/new-skill/SKILL.md']).toHaveLength(64)
+        expect(newManifest?.hashes['docs/standards/gates.md']).toBeUndefined()
     })
 })

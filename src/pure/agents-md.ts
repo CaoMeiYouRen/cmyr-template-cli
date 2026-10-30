@@ -25,18 +25,34 @@ export function replaceAgentsTemplateTodos(content: string, projectInfo: Project
 }
 
 /**
+ * AGENTS.md L1 节的 L0 扩展信息
+ */
+export interface AgentsMdL0Extras {
+    /**
+     * L0 精选代理列表
+     */
+    agents?: string[]
+    /**
+     * L0 精选文件列表（用于判断是否分发了规范骨架）
+     */
+    files?: string[]
+}
+
+/**
  * 构建 AGENTS.md 的 L1 项目注入节（追加在资产模板之后）
  * 包含项目概述、技术栈、常用命令与 AI 技能索引
  *
  * @param projectInfo 项目信息
  * @param l0Skills L0 精选技能列表
  * @param projectSummary AI 生成的项目简介（可选，创作性内容；缺省时使用 projectDescription）
+ * @param l0Extras L0 代理/文件等扩展信息（可选）
  * @returns L1 节 markdown 内容
  */
 export function buildAgentsMdL1Section(
     projectInfo: ProjectInfo,
     l0Skills: string[] = [],
     projectSummary?: { summary: string, features: string[] } | null,
+    l0Extras: AgentsMdL0Extras = {},
 ): string {
     const {
         language,
@@ -85,8 +101,18 @@ export function buildAgentsMdL1Section(
     }
 
     const skillIndexLines = l0Skills.length > 0
-        ? l0Skills.map((skill) => `- ${skill}`)
+        ? l0Skills.map((skill) => `- [${skill}](.github/skills/${skill}/SKILL.md)`)
         : ['- 未植入技能（L0 精选清单为空）']
+
+    const l0Agents = l0Extras.agents ?? []
+    const agentIndexLines = l0Agents.length > 0
+        ? l0Agents.map((agent) => `- [${agent}](.github/agents/${agent}.agent.md)`)
+        : ['- 未植入代理（L0 精选清单为空）']
+
+    const hasStandards = (l0Extras.files ?? []).some((file) => {
+        const normalized = file.replace(/\\/g, '/')
+        return normalized === 'standards' || normalized.startsWith('standards/')
+    })
 
     const summary = projectSummary?.summary || projectInfo.projectDescription || projectInfo.description || ''
     const featureLines = projectSummary?.features?.length
@@ -96,6 +122,15 @@ export function buildAgentsMdL1Section(
     const overviewLines = summary
         ? [summary, ...(featureLines.length > 0 ? ['', '主要特性：', ...featureLines] : [])]
         : ['（项目概述待补充）']
+
+    const standardsLines = hasStandards
+        ? [
+            '',
+            '### 项目规范',
+            '',
+            '> 上游规范骨架已播种到 `docs/standards/`（仅首次生成，之后由项目维护）；`AGENTS.md` 只保留项目参数与引用，不重复抄写规范正文。',
+        ]
+        : []
 
     return [
         '---',
@@ -115,8 +150,17 @@ export function buildAgentsMdL1Section(
         '',
         '### AI 技能索引',
         '',
-        '> 技能与代理已快照植入 `.github/skills/`、`.github/agents/`，并被链接到各 AI 工具目录（.claude/.opencode/.agents 等）。',
+        '> 技能与代理已快照植入 `.github/skills/`、`.github/agents/`，并链接到各 AI 工具目录（.claude/.opencode/.agents 等）。',
+        '> 引用时使用下方路径形式，避免裸名被解析到全局同名技能。',
+        '',
+        '#### 技能',
+        '',
         ...skillIndexLines,
+        '',
+        '#### 代理',
+        '',
+        ...agentIndexLines,
+        ...standardsLines,
         '',
         '### 植入来源',
         '',

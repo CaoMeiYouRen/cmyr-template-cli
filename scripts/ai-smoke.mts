@@ -66,14 +66,28 @@ async function main() {
 
     const skillsDir = path.join(projPath, '.github/skills')
     const skillNames = await fs.readdir(skillsDir)
-    check(`快照技能数 ${skillNames.length}`, skillNames.length === 8)
+    check(`快照技能数 ${skillNames.length}`, skillNames.length === 11)
     check('code-reviewer 快照存在', skillNames.includes('code-reviewer'))
     check('security-guardian 快照存在', skillNames.includes('security-guardian'))
-    check('agents 快照存在', await fs.pathExists(path.join(projPath, '.github/agents/full-stack-master.agent.md')))
+    check('documentation-specialist 快照存在', skillNames.includes('documentation-specialist'))
+    check('test-engineer 快照存在', skillNames.includes('test-engineer'))
+    check('ui-validator 快照存在', skillNames.includes('ui-validator'))
+
+    const agentsDir = path.join(projPath, '.github/agents')
+    const agentNames = await fs.readdir(agentsDir)
+    check(`快照代理数 ${agentNames.length}`, agentNames.length === 3)
+    check('full-stack-master 代理快照存在', agentNames.includes('full-stack-master.agent.md'))
+    check('product-manager 代理快照存在', agentNames.includes('product-manager.agent.md'))
+    check('ui-validator 代理快照存在', agentNames.includes('ui-validator.agent.md'))
+    check('未分发 global/ 模板输入', !await fs.pathExists(path.join(projPath, 'global')))
+
+    check('AGENTS.md 技能索引使用路径形式', agentsMd.includes('](.github/skills/code-reviewer/SKILL.md)'))
+    check('AGENTS.md 包含代理索引', agentsMd.includes('- [full-stack-master](.github/agents/full-stack-master.agent.md)'))
 
     const manifest = await fs.readJSON(path.join(projPath, '.ai/manifest.json'))
     check('manifest 记录来源 local', manifest.source.type === 'local')
-    check('manifest 记录 8 个技能', manifest.l0Selection.skills.length === 8)
+    check('manifest 记录 11 个技能', manifest.l0Selection.skills.length === 11)
+    check('manifest 记录 3 个代理', manifest.l0Selection.agents.length === 3)
     check('manifest 记录 7 个链接', manifest.links.length === 7)
     check('manifest 记录哈希', Object.keys(manifest.hashes).length > 10)
 

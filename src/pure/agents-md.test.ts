@@ -161,10 +161,38 @@ describe('buildAgentsMdL1Section', () => {
 
     it('should include skill index', () => {
         const section = buildAgentsMdL1Section(createMockProjectInfo(), ['code-reviewer', 'security-guardian'])
-        expect(section).toContain('- code-reviewer')
-        expect(section).toContain('- security-guardian')
-        expect(section).toContain('.github/skills/')
+        expect(section).toContain('[code-reviewer](.github/skills/code-reviewer/SKILL.md)')
+        expect(section).toContain('[security-guardian](.github/skills/security-guardian/SKILL.md)')
         expect(section).toContain('.ai/manifest.json')
+    })
+
+    it('should include agent index when l0 agents provided', () => {
+        const section = buildAgentsMdL1Section(createMockProjectInfo(), ['code-reviewer'], undefined, {
+            agents: ['full-stack-master', 'ui-validator'],
+        })
+        expect(section).toContain('#### 代理')
+        expect(section).toContain('[full-stack-master](.github/agents/full-stack-master.agent.md)')
+        expect(section).toContain('[ui-validator](.github/agents/ui-validator.agent.md)')
+    })
+
+    it('should note empty agent list when no l0 agents', () => {
+        const section = buildAgentsMdL1Section(createMockProjectInfo(), ['code-reviewer'])
+        expect(section).toContain('未植入代理')
+    })
+
+    it('should add standards note when l0 files contain standards', () => {
+        const section = buildAgentsMdL1Section(createMockProjectInfo(), ['code-reviewer'], undefined, {
+            files: ['global/AGENTS.template.md', 'standards/gates.md'],
+        })
+        expect(section).toContain('### 项目规范')
+        expect(section).toContain('docs/standards/')
+    })
+
+    it('should not add standards note when no standards distributed', () => {
+        const section = buildAgentsMdL1Section(createMockProjectInfo(), ['code-reviewer'], undefined, {
+            files: ['global/AGENTS.template.md'],
+        })
+        expect(section).not.toContain('### 项目规范')
     })
 
     it('should include project overview from description when no AI summary', () => {

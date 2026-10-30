@@ -161,7 +161,10 @@ export async function initAgentsMd(
         }
 
         const l0Content = replaceAgentsTemplateTodos(templateContent, projectInfo)
-        const l1Section = buildAgentsMdL1Section(projectInfo, l0?.skills || [], projectInfo.aiGeneratedSummary)
+        const l1Section = buildAgentsMdL1Section(projectInfo, l0?.skills || [], projectInfo.aiGeneratedSummary, {
+            agents: l0?.agents,
+            files: l0?.files,
+        })
 
         await fs.writeFile(outputPath, `${l0Content.trimEnd()}\n\n${l1Section}`)
         loading.succeed('AGENTS.md 生成成功！')
@@ -172,7 +175,8 @@ export async function initAgentsMd(
 }
 
 /**
- * 快照植入 L0 精选技能/代理到 .github/skills、.github/agents（权威源）
+ * 快照植入 L0 精选技能/代理到 .github/skills、.github/agents（权威源），
+ * 并播种规范骨架等 L0 文件（只补缺失，不计入快照哈希）
  *
  * @param projectPath 项目路径
  * @param sourceDir 资产源根目录
@@ -184,13 +188,13 @@ export async function initSkillsSnapshot(
     sourceDir: string,
     l0: AiL0Selection,
 ): Promise<Record<string, string>> {
-    const loading = ora('正在快照植入 AI 技能与代理……').start()
+    const loading = ora('正在快照植入 AI 技能、代理与规范骨架……').start()
     try {
         const hashes = await copyL0Selection(sourceDir, projectPath, l0)
-        loading.succeed('AI 技能与代理快照植入成功！')
+        loading.succeed('AI 技能、代理与规范骨架植入成功！')
         return hashes
     } catch (error) {
-        loading.fail('AI 技能与代理快照植入失败！')
+        loading.fail('AI 技能、代理与规范骨架植入失败！')
         throw error
     }
 }
