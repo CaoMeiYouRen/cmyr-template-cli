@@ -37,7 +37,7 @@ importers:
         version: 1.6.1
       '@lint-md/core':
         specifier: ^2.0.0
-        version: 2.6.0(supports-color@7.2.0)
+        version: 2.6.1(supports-color@7.2.0)
       acorn:
         specifier: ^8.18.0
         version: 8.19.0
@@ -622,8 +622,8 @@ packages:
     resolution: {integrity: sha512-cmgwBrYGcyAa0+umsnX7c/oD8XiwHwWGNfXzJbfqow2Gm4xfZNdyEO6dShmreCqvvcSRM1aTZo67N2QshWDMnw==}
     engines: {node: '>=20'}
 
-  '@lint-md/core@2.6.0':
-    resolution: {integrity: sha512-VRosHZyGdVoBW66TbIQUIFQcVfj6QHR2GU3lZSPG0m6mfQmsSbiIuw8b/K9zJ3VZAyCIotXDwDtR2f6nzVuUfQ==}
+  '@lint-md/core@2.6.1':
+    resolution: {integrity: sha512-r9LEku1r+kUhRZDK5qWvg4EDFQOMgHmqZZNCko25Bm7uvNJGVKGnDJ5xy2/YPY3WhKEtdFNsYDIL1BLa+634cQ==}
     engines: {node: '>=20'}
 
   '@lint-md/parser@0.3.1':
@@ -5105,7 +5105,7 @@ snapshots:
     dependencies:
       '@lint-md/parser': 0.3.1
 
-  '@lint-md/core@2.6.0(supports-color@7.2.0)':
+  '@lint-md/core@2.6.1(supports-color@7.2.0)':
     dependencies:
       '@lint-md/parser': 0.5.0(supports-color@7.2.0)
     transitivePeerDependencies:
