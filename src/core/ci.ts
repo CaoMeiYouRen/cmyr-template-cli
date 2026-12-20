@@ -5,7 +5,7 @@ import yaml from 'yaml'
 import { InitAnswers, IPackage } from '@/types/interfaces'
 import { copyFilesFromTemplates, removeFiles } from '@/utils/files'
 import { readPackageJson } from '@/utils/package-json'
-import { adjustDependabotConfig, buildWorkflowPlan, shouldRemoveDependabot, DependabotConfig } from '@/pure/ci'
+import { adjustDependabotConfig, adjustMergifyConfig, buildWorkflowPlan, shouldRemoveDependabot, DependabotConfig, MergifyConfig } from '@/pure/ci'
 
 export async function initGithubWorkflows(projectPath: string, answers: InitAnswers) {
     const loading = ora('正在初始化 Github Workflows ……').start()
@@ -29,6 +29,7 @@ export async function initGithubWorkflows(projectPath: string, answers: InitAnsw
 }
 
 const DEPENDABOT_FILES = ['.github/dependabot.yml', '.github/mergify.yml']
+const MERGIFY_FILE = '.github/mergify.yml'
 
 export async function initDependabot(projectPath: string, answers: InitAnswers) {
     try {
@@ -37,14 +38,25 @@ export async function initDependabot(projectPath: string, answers: InitAnswers) 
             return
         }
         const dependabotPath = path.join(projectPath, '.github/dependabot.yml')
-        if (!await fs.pathExists(dependabotPath)) {
-            return
+        if (await fs.pathExists(dependabotPath)) {
+            const pkg: IPackage = await readPackageJson(projectPath)
+            const dependabot: DependabotConfig = yaml.parse(await fs.readFile(dependabotPath, 'utf-8'))
+            const updated = adjustDependabotConfig({ dependabot, pkg })
+            await fs.writeFile(dependabotPath, yaml.stringify(updated))
         }
-        const pkg: IPackage = await readPackageJson(projectPath)
-        const dependabot: DependabotConfig = yaml.parse(await fs.readFile(dependabotPath, 'utf-8'))
-        const updated = adjustDependabotConfig({ dependabot, pkg })
-        await fs.writeFile(dependabotPath, yaml.stringify(updated))
+        await initMergifyConfig(projectPath)
     } catch (error) {
         console.error(error)
     }
+}
+
+async function initMergifyConfig(projectPath: string) {
+    const mergifyPath = path.join(projectPath, MERGIFY_FILE)
+    if (!await fs.pathExists(mergifyPath)) {
+        await fs.mkdirp(path.dirname(mergifyPath))
+        await copyFilesFromTemplates(projectPath, [MERGIFY_FILE])
+    }
+    const mergify: MergifyConfig = yaml.parse(await fs.readFile(mergifyPath, 'utf-8')) ?? { pull_request_rules: [] }
+    const updated = adjustMergifyConfig({ mergify })
+    await fs.writeFile(mergifyPath, yaml.stringify(updated))
 }

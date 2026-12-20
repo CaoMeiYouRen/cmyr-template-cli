@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adjustDependabotConfig, buildWorkflowPlan, shouldRemoveDependabot, DependabotConfig } from './ci'
+import { adjustDependabotConfig, adjustMergifyConfig, buildWorkflowPlan, shouldRemoveDependabot, DependabotConfig, MergifyConfig } from './ci'
 import { IPackage } from '@/types/interfaces'
 
 describe('buildWorkflowPlan', () => {
@@ -91,5 +91,113 @@ describe('adjustDependabotConfig', () => {
         const actionsUpdates = result.updates.filter((update) => update['package-ecosystem'] === 'github-actions')
         expect(actionsUpdates).toHaveLength(1)
         expect(actionsUpdates[0].schedule).toEqual({ interval: 'monthly', time: '04:00', timezone: 'Asia/Shanghai' })
+    })
+})
+
+describe('adjustMergifyConfig', () => {
+    const buildBaseConfig = (): MergifyConfig => ({
+        pull_request_rules: [
+            {
+                name: 'automatic merge for Dependabot pull requests',
+                conditions: [
+                    'check-success=Test',
+                    'author~=^dependabot(|-preview)\\[bot\\]$',
+                    'label=dependencies',
+                ],
+                actions: {
+                    merge: {
+                        method: 'rebase',
+                    },
+                },
+            },
+        ],
+    })
+
+    it('adds dependfix rule and keeps existing dependabot rule', () => {
+        const result = adjustMergifyConfig({ mergify: buildBaseConfig() })
+        expect(result.pull_request_rules).toHaveLength(2)
+        expect(result.pull_request_rules[0].name).toBe('automatic merge for Dependabot pull requests')
+        expect(result.pull_request_rules[1]).toEqual({
+            name: 'automatic merge for dependfix pull requests',
+            conditions: [
+                'check-success=Test',
+                'author~=^(.+?\\+)?dependfix\\[bot\\]$',
+                'base=master',
+                '-draft',
+                'label!=duplicate',
+            ],
+            actions: {
+                merge: {
+                    method: 'rebase',
+                },
+            },
+        })
+    })
+
+    it('is idempotent and does not duplicate dependfix rule', () => {
+        const once = adjustMergifyConfig({ mergify: buildBaseConfig() })
+        const twice = adjustMergifyConfig({ mergify: once })
+        expect(twice).toEqual(once)
+        expect(twice.pull_request_rules.filter((rule) => rule.name.includes('dependfix'))).toHaveLength(1)
+    })
+
+    it('normalizes existing dependfix rule while preserving extra conditions', () => {
+        const config: MergifyConfig = {
+            pull_request_rules: [
+                {
+                    name: 'custom dependfix rule',
+                    conditions: [
+                        'author~=dependfix\\[bot\\]$',
+                        'label=bugfix',
+                    ],
+                    actions: {
+                        comment: { message: 'merging' },
+                        merge: { method: 'merge' },
+                    },
+                },
+            ],
+        }
+        const result = adjustMergifyConfig({ mergify: config })
+        expect(result.pull_request_rules).toHaveLength(1)
+        const rule = result.pull_request_rules[0]
+        expect(rule.name).toBe('custom dependfix rule')
+        expect(rule.conditions).toEqual(expect.arrayContaining([
+            'label=bugfix',
+            'author~=^(.+?\\+)?dependfix\\[bot\\]$',
+            'check-success=Test',
+            'base=master',
+            '-draft',
+            'label!=duplicate',
+        ]))
+        expect(rule.conditions).not.toContain('author~=dependfix\\[bot\\]$')
+        expect(rule.conditions.filter((condition) => condition.includes('dependfix'))).toHaveLength(1)
+        expect(rule.actions.comment).toEqual({ message: 'merging' })
+        expect(rule.actions.merge?.method).toBe('rebase')
+    })
+
+    it('creates pull_request_rules when config is empty', () => {
+        const result = adjustMergifyConfig({})
+        expect(result.pull_request_rules).toHaveLength(1)
+        expect(result.pull_request_rules[0].name).toBe('automatic merge for dependfix pull requests')
+    })
+
+    it('does not treat unrelated rule mentioning dependfix in name as merge rule', () => {
+        const config: MergifyConfig = {
+            pull_request_rules: [
+                {
+                    name: 'comment on dependfix PRs',
+                    conditions: ['author~=^dependfix\\[bot\\]$'],
+                    actions: {
+                        comment: { message: 'thanks' },
+                    },
+                },
+            ],
+        }
+        const result = adjustMergifyConfig({ mergify: config })
+        // 无 merge 动作的规则不会被升级为自动合并规则，而是新增独立 dependfix 合并规则
+        expect(result.pull_request_rules).toHaveLength(2)
+        expect(result.pull_request_rules[0].actions.merge).toBeUndefined()
+        expect(result.pull_request_rules[0].actions.comment).toEqual({ message: 'thanks' })
+        expect(result.pull_request_rules[1].name).toBe('automatic merge for dependfix pull requests')
     })
 })
