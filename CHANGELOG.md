@@ -1,5 +1,12 @@
 # cmyr-template-cli
 
+# [2.0.0-beta.4](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v2.0.0-beta.3...v2.0.0-beta.4) (2026-12-22)
+
+
+### 🐛 Bug 修复
+
+* **cli:** 统一 ora spinner 管理，消除嵌套并发告警 ([b941b2c](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/b941b2c))
+
 # [2.0.0-beta.3](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v2.0.0-beta.2...v2.0.0-beta.3) (2026-12-22)
 
 
