@@ -1,6 +1,8 @@
 # cmyr-template-cli AI 功能引入设计方案
 
 > 版本：v1.1 | 日期：2026-03-31
+>
+> 相关规划（待用户确认，未立项 / 未实施）：[CJS → ESM 与大版本工具链迁移方案](./plans/cjs-to-esm-migration.md)（索引见 [plans/README.md](./plans/README.md)）
 
 ## 一、项目概述
 
