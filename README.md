@@ -55,6 +55,19 @@ ct
 ct create
 ```
 
+## 模板列表
+
+当前启用模板（15 个）：
+
+- **Vue / Nuxt**：`vite-latest-template`、`tauri-template`、`electron-vite-template`、`nuxt-latest-template`、`uni-vite2-template`（低维护）
+- **React**：`react-vite-template`
+- **TypeScript / Node.js**：`ts-template`、`express-template`（低维护）、`nest-template`、`hono-template`、`tsdown-template`、`github-action-template`（低维护）
+- **Python / Go / Java**：`python-flask-template`、`go-gin-template`、`spring-boot-v3-template`
+
+低维护模板仍可选，但暂不主动升级大版本，仅做必要的安全与兼容修复。
+
+已淘汰模板（2026-12-22 起不再出现在 CLI 选项与 AI 推荐中）：`react-template`、`rollup-template`、`uni-template`、`tsup-template`、`spring-boot-template`、`vite2-vue2-template`。
+
 ## AI 功能
 
 ### AI 脚手架初始化

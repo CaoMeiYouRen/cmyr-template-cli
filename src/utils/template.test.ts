@@ -17,4 +17,18 @@ describe('getTemplateMeta', () => {
         expect(() => getTemplateMeta(null as unknown as string)).toThrow('Unknown template: null')
         expect(() => getTemplateMeta('' as string)).toThrow('Unknown template: ')
     })
+
+    it('throws for removed templates', () => {
+        const removedTemplates = [
+            'react-template',
+            'rollup-template',
+            'uni-template',
+            'tsup-template',
+            'spring-boot-template',
+            'vite2-vue2-template',
+        ]
+        for (const name of removedTemplates) {
+            expect(() => getTemplateMeta(name)).toThrow(`Unknown template: ${name}`)
+        }
+    })
 })

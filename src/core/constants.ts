@@ -18,15 +18,16 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
     //     docker: false,
     //     priority: 0,
     // },
-    {
-        name: 'vite2-vue2-template',
-        language: 'vue',
-        runtime: 'browser',
-        vueVersion: 2,
-        docker: false,
-        priority: 0,
-        tags: ['vite'],
-    },
+    // 已淘汰（2026-12-22）：Vue2 技术栈过时，已由 Vue3 模板替代
+    // {
+    //     name: 'vite2-vue2-template',
+    //     language: 'vue',
+    //     runtime: 'browser',
+    //     vueVersion: 2,
+    //     docker: false,
+    //     priority: 0,
+    //     tags: ['vite'],
+    // },
     // {
     //     name: 'vite2-template',
     //     language: 'vue',
@@ -95,15 +96,17 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
     //     priority: 0,
     //     tags: ['nuxt'],
     // },
-    {
-        name: 'uni-template',
-        language: 'vue',
-        runtime: 'browser',
-        vueVersion: 2,
-        docker: false,
-        priority: 0,
-        tags: ['uni-app'],
-    },
+    // 已淘汰（2026-12-22）：外部仓库已归档，且与 uni-vite2-template 重复
+    // {
+    //     name: 'uni-template',
+    //     language: 'vue',
+    //     runtime: 'browser',
+    //     vueVersion: 2,
+    //     docker: false,
+    //     priority: 0,
+    //     tags: ['uni-app'],
+    // },
+    // 低维护（2026-12-22）：仍可选，暂不主动升级，仅做必要安全与兼容修复
     {
         name: 'uni-vite2-template',
         language: 'vue',
@@ -122,14 +125,15 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
         priority: 0,
         tags: ['vite'],
     },
-    {
-        name: 'react-template',
-        language: 'react',
-        runtime: 'browser',
-        vueVersion: 0,
-        docker: false,
-        priority: 0,
-    },
+    // 已淘汰（2026-12-22）：CRA/webpack 旧技术栈已由 react-vite-template 替代
+    // {
+    //     name: 'react-template',
+    //     language: 'react',
+    //     runtime: 'browser',
+    //     vueVersion: 0,
+    //     docker: false,
+    //     priority: 0,
+    // },
     // {
     //     name: 'react16-template',
     //     language: 'react',
@@ -147,6 +151,7 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
         npm: true,
         priority: 0,
     },
+    // 低维护（2026-12-22）：仍可选，暂不主动升级大版本，仅做必要安全与兼容修复
     {
         name: 'express-template',
         language: 'typescript',
@@ -191,15 +196,16 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
     //     npm: true,
     //     priority: 0,
     // },
-    {
-        name: 'tsup-template',
-        language: 'typescript',
-        runtime: 'nodejs',
-        vueVersion: 0,
-        docker: false,
-        npm: true,
-        priority: 0,
-    },
+    // 已淘汰（2026-12-22）：外部仓库已归档，已由 tsdown-template 替代
+    // {
+    //     name: 'tsup-template',
+    //     language: 'typescript',
+    //     runtime: 'nodejs',
+    //     vueVersion: 0,
+    //     docker: false,
+    //     npm: true,
+    //     priority: 0,
+    // },
     {
         name: 'tsdown-template',
         language: 'typescript',
@@ -209,15 +215,16 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
         npm: true,
         priority: 0,
     },
-    {
-        name: 'rollup-template',
-        language: 'typescript',
-        runtime: 'nodejs',
-        vueVersion: 0,
-        docker: false,
-        npm: true,
-        priority: 0,
-    },
+    // 已淘汰（2026-12-22）：构建库模板已收敛至 tsdown-template
+    // {
+    //     name: 'rollup-template',
+    //     language: 'typescript',
+    //     runtime: 'nodejs',
+    //     vueVersion: 0,
+    //     docker: false,
+    //     npm: true,
+    //     priority: 0,
+    // },
     // {
     //     name: 'webpack-template',
     //     language: 'typescript',
@@ -227,6 +234,7 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
     //     npm: true,
     //     priority: 0,
     // },
+    // 低维护（2026-12-22）：仍可选，暂不主动升级大版本，仅做必要安全与兼容修复
     {
         name: 'github-action-template',
         language: 'typescript',
@@ -254,16 +262,17 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
         priority: 0,
         tags: ['gin'],
     },
-    {
-        name: 'spring-boot-template',
-        language: 'java',
-        runtime: 'java',
-        vueVersion: 0,
-        javaVersion: 8,
-        docker: true,
-        priority: 0,
-        tags: ['spring-boot'],
-    },
+    // 已淘汰（2026-12-22）：外部仓库已归档，Spring Boot 2.7/Java 8 已由 spring-boot-v3-template 替代
+    // {
+    //     name: 'spring-boot-template',
+    //     language: 'java',
+    //     runtime: 'java',
+    //     vueVersion: 0,
+    //     javaVersion: 8,
+    //     docker: true,
+    //     priority: 0,
+    //     tags: ['spring-boot'],
+    // },
     {
         name: 'spring-boot-v3-template',
         language: 'java',
