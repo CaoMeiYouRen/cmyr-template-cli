@@ -1,6 +1,6 @@
 import path from 'path'
-import { NodePlopAPI, ActionType } from 'plop'
-import { QuestionCollection } from 'inquirer'
+import type { NodePlopAPI, ActionType } from 'plop'
+import type { QuestionCollection } from 'inquirer'
 import fs from 'fs-extra'
 import ora from 'ora'
 import { __DEV__ } from './config/env'
@@ -17,7 +17,7 @@ import { getCurrentDir } from './utils/path'
 
 const currentDir = getCurrentDir(import.meta.url)
 
-module.exports = function (plop: NodePlopAPI) {
+export default function (plop: NodePlopAPI) {
     plop.setActionType('initProject', initProject)
     plop.setGenerator('create', {
         description: '草梅项目创建器',

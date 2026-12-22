@@ -1,5 +1,4 @@
 import path from 'path'
-import { Plop, run } from 'plop'
 import { Command } from 'commander'
 import minimist from 'minimist'
 import fs from 'fs-extra'
@@ -26,14 +25,17 @@ program.option('-d, --debug', 'debug')
 
 const create = new Command('create')
     .description('创建项目')
-    .action(() => {
-        Plop.launch({
+    .action(async () => {
+        // 先完成 argv 归一化再动态加载 plop，确保 plop 读取到默认 create 命令
+        const { Plop, run } = await import('plop')
+        Plop.prepare({
             cwd: argv.cwd,
             configPath: path.resolve(currentDir, './plopfile.js'),
-            require: argv.require,
+            preload: argv.preload || [],
             completion: argv.completion,
-        }, (env) => run(env, undefined, true),
-        )
+        }, (env) => {
+            Plop.execute(env, (preparedEnv) => run(preparedEnv, undefined, true))
+        })
     })
 
 program.addCommand(create)
