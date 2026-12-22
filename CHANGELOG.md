@@ -1,5 +1,13 @@
 # cmyr-template-cli
 
+# [1.47.0](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v1.46.1...v1.47.0) (2026-12-22)
+
+
+### ✨ 新功能
+
+* **ai:** 支持 L0 文件分发并优化 AGENTS.md 索引 ([d52fb57](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/d52fb57))
+* **ci:** 为 Mergify 模板和配置新增 dependfix 合并规则 ([83b1eb3](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/83b1eb3))
+
 ## [1.46.1](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v1.46.0...v1.46.1) (2026-09-11)
 
 
