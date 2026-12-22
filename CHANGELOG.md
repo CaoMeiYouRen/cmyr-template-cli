@@ -1,5 +1,14 @@
 # cmyr-template-cli
 
+# [2.0.0-beta.1](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v1.47.0...v2.0.0-beta.1) (2026-12-22)
+
+
+### ✨ 新功能
+
+* **deps:** 升级 ESLint 10、Vitest 5 与工具链依赖 ([99fc39a](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/99fc39a))
+* **deps:** 升级 plop 4 并适配 ESM plopfile ([dcbef74](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/dcbef74))
+* **deps:** 更新模板注入依赖与 CI 矩阵并同步模板命名 ([eba743e](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/eba743e))
+
 # [1.47.0](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v1.46.1...v1.47.0) (2026-12-22)
 
 
