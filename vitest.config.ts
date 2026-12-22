@@ -6,6 +6,9 @@ export default defineConfig({
     test: {
         globals: true,
         environment: 'node',
+        coverage: {
+            exclude: ['dist/**', 'node_modules/**', 'templates/**', 'scripts/**'],
+        },
         server: {
             deps: {
                 inline: ['libsodium-wrappers'],

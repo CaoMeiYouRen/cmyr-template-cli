@@ -36,7 +36,7 @@
 
 ## 依赖要求
 
--   node >=18
+-   node >=22.12.0（开发/CI 需 Node 22.18+ 或 24.11+）
 
 ## 安装
 
@@ -62,7 +62,7 @@ ct create
 - **Vue / Nuxt**：`vite-latest-template`、`tauri-template`、`electron-vite-template`、`nuxt-latest-template`、`uni-vite2-template`（低维护）
 - **React**：`react-vite-template`
 - **TypeScript / Node.js**：`ts-template`（低维护）、`express-template`（低维护）、`nest-template`、`hono-template`、`tsdown-template`、`github-action-template`（低维护）
-- **Python / Go / Java**：`python-flask-template`、`go-gin-template`、`spring-boot-v3-template`
+- **Python / Go / Java**：`python-flask-template`、`go-gin-template`、`spring-boot-latest-template`（原 `spring-boot-v3-template`）
 
 低维护模板仍可选，但暂不主动升级大版本，仅做必要的安全与兼容修复。
 

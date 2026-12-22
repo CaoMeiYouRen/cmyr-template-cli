@@ -16,13 +16,13 @@ jobs:
         uses: pnpm/action-setup@v6
         with:
           version: "11"
-      - name: Setup Node.js@lts environment
+      - name: Setup Node.js environment
         uses: actions/setup-node@v7
         with:
-          node-version: "lts/*"
-      - run: pnpm i --fix-lockfile
+          node-version: "24.11.0"
+      - run: pnpm i --frozen-lockfile
       - run: pnpm run typecheck
-      - run: pnpm run lint
+      - run: pnpm run lint:check
       - run: pnpm run build
       - run: pnpm run test
       - run: pnpm run coverage
@@ -30,3 +30,41 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+  test-node22:
+    name: Test Node 22.18
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: "11"
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.18.0"
+      - run: pnpm i --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run lint:check
+      - run: pnpm run build
+      - run: pnpm run test
+      - run: pnpm run coverage
+  smoke-windows:
+    name: Smoke Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: "11"
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.11.0"
+      - run: pnpm i --frozen-lockfile
+      - run: pnpm run build
+      - run: node dist/index.js --version
+      - run: node dist/index.js --help

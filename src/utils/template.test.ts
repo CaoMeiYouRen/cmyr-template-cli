@@ -25,6 +25,7 @@ describe('getTemplateMeta', () => {
             'uni-template',
             'tsup-template',
             'spring-boot-template',
+            'spring-boot-v3-template',
             'vite2-vue2-template',
         ]
         for (const name of removedTemplates) {

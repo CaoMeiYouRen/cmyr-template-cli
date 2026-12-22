@@ -174,7 +174,7 @@ export async function initEslint(projectPath: string, answers: InitAnswers) {
 
         const devDependencies: Record<string, string | undefined> = {
             'cross-env': '^10.0.0',
-            eslint: '^9.34.0',
+            eslint: '^10.17.0',
             '@typescript-eslint/eslint-plugin': undefined,
             '@typescript-eslint/parser': undefined,
         }
@@ -184,7 +184,7 @@ export async function initEslint(projectPath: string, answers: InitAnswers) {
         if (templateMeta?.language === 'vue') {
             Object.assign(devDependencies, {
                 '@vue/eslint-config-typescript': undefined,
-                'eslint-plugin-vue': `^${await getNpmPackageVersion('eslint-plugin-vue')}`,
+                'eslint-plugin-vue': '^10.14.0',
             })
             extnames.push('vue')
             eslintType = 'eslint-config-cmyr/vue'
@@ -192,7 +192,8 @@ export async function initEslint(projectPath: string, answers: InitAnswers) {
             extnames.push('jsx', 'tsx')
             eslintType = 'eslint-config-cmyr/react'
             Object.assign(devDependencies, {
-                'eslint-plugin-react': `^${await getNpmPackageVersion('eslint-plugin-react')}`,
+                '@eslint-react/eslint-plugin': '^5.30.9',
+                'eslint-plugin-react': undefined,
             })
         }
         const pkgData: IPackage = {
@@ -203,7 +204,7 @@ export async function initEslint(projectPath: string, answers: InitAnswers) {
             devDependencies: {
                 ...pkg?.devDependencies,
                 ...devDependencies,
-                'eslint-config-cmyr': `^${await getNpmPackageVersion('eslint-config-cmyr')}`,
+                'eslint-config-cmyr': '^3.0.0',
             },
         }
 

@@ -20,7 +20,7 @@ describe('TEMPLATES_META_LIST', () => {
             'github-action-template',
             'python-flask-template',
             'go-gin-template',
-            'spring-boot-v3-template',
+            'spring-boot-latest-template',
         ]
         expect(names).toEqual(expect.arrayContaining(retainedTemplates))
         expect(names).toHaveLength(retainedTemplates.length)
@@ -33,6 +33,7 @@ describe('TEMPLATES_META_LIST', () => {
             'uni-template',
             'tsup-template',
             'spring-boot-template',
+            'spring-boot-v3-template',
             'vite2-vue2-template',
         ]
         for (const name of removedTemplates) {

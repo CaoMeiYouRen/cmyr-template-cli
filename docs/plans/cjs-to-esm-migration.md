@@ -1,9 +1,9 @@
 # cmyr-template-cli CJS → ESM 与大版本工具链迁移方案
 
-> 状态：**待用户确认（未立项 / 未实施）**  
+> 状态：**已确认，dev 分支实施中（P0–P4）**
 > 日期：2026-12-22  
 > 目标版本：建议 **2.0.0**（major，最终以用户裁定为准）  
-> 适用仓库：`cmyr-template-cli`（本轮仅规划，不改代码、不建分支、不装依赖、不 push）
+> 适用仓库：`cmyr-template-cli`（用户已于 2026-12-22 确认；当前在 dev 分支推进 P0–P4，仅做 beta 预览，不合并 master、不正式发布 2.0.0）
 
 ## 一、目标与范围
 
@@ -46,7 +46,7 @@
 
 - `src/core/constants.ts`：15 个启用模板、6 个已注释停用模板、4 个低维护模板（`ts-template`、`express-template`、`github-action-template`、`uni-vite2-template`）。
 - `README.md` 的「模板列表」已与启用模板一致；本轮不改模板注册表。
-- 注意：`spring-boot-v3-template` 外部仓库实际已重命名为 `spring-boot-latest-template`，属于后续模板命名治理项，不混入 ESM 迁移。
+- 注意：`spring-boot-v3-template` 外部仓库实际已重命名为 `spring-boot-latest-template`，已在 P4 同步修正注册表名称与文档。
 
 ## 三、现状与迁移卡点清单
 
@@ -140,11 +140,11 @@
 
 - CLI 的 ESM 迁移只影响 `cmyr-template-cli` 自身；`src/utils/utils.ts` 下载外部模板仓库后仍由 `init*` 函数写入各项目。
 - `templates/.github/*`、`templates/README.md` 等共享模板不应被本轮改为 ESM 示例；各用户项目仍由其模板仓库的 `package.json`/构建配置决定 CJS/ESM。
-- `src/utils/dependencies.ts` 中常见依赖版本（如 `fs-extra ^10`、`@types/fs-extra ^9`、`dayjs ^1.9.6`）与 ESM 无直接冲突，是否同步更新属于可选独立议题，需用户确认，不阻塞 ESM 迁移。
+- `src/utils/dependencies.ts` 中常见依赖已按用户决定在 P4 逐一核对并更新到兼容的稳定版本（如 `fs-extra ^11.4.1`、`@types/fs-extra ^11.0.4`、`dayjs ^1.11.23`），不改变生成项目的模块格式。
 
 ## 四、分支与发布流程设计
 
-### 4.1 建议分支模型（待用户确认名称）
+### 4.1 分支模型（已确认：dev / beta / master）
 
 ```
 origin/master (正式，当前 bd08a11 / v1.47.0)
@@ -157,7 +157,7 @@ origin/master (正式，当前 bd08a11 / v1.47.0)
 - **dev**：日常开发与分阶段提交；仅运行 Test/类型/lint/build，不发布 npm。
 - **beta**：从 dev 合并，作为可安装预览（`cmyr-template-cli@beta`）；只发布 prerelease，不更新 `latest`。
 - **master**：正式发布分支；仅在 beta 验证通过且用户确认后合并，由 semantic-release 正式发布 major `2.0.0`。
-- 也可以使用 `release/beta` 命名，具体由用户裁定；不创建任何分支直到用户确认。
+- 用户已确认采用 `dev` / `beta` / `master` 分支模型，并已从最新 `origin/master` 切出 `dev`。
 
 ### 4.2 与现有发布配置/脚本的冲突点（待实施阶段修改）
 
@@ -165,7 +165,7 @@ origin/master (正式，当前 bd08a11 / v1.47.0)
 - `release.config.mjs:1-43` 没有 `branches` 配置，plugins 包含 `@semantic-release/npm`（默认 `npmPublish: true`）。需要新增/确认 prerelease 分支策略（例如 semantic-release `branches: ['master', { name: 'beta', prerelease: true }]` 或单独 beta workflow + `dist-tag beta`），并确保 dev 不触发发布。
 - `.github/workflows/test.yml:3-5` 当前 `push`/`pull_request` 覆盖所有分支，适合 dev/beta PR 校验；需增加 Node 性能/版本矩阵（Node 22/24）和 Windows smoke（至少 CLI bin 测试）。
 - `package.json:20-35` 无 `check` 聚合脚本；建议实施时新增 `check`（typecheck/lint:check/test/build）供 PR/beta 使用，但本轮不修改。
-- `AGENTS.md:22-25` 仍写 Node >=18 / TypeScript CommonJS / tsup CJS；实施阶段需同步修改（本轮明确不改 AGENTS）。
+- 迁移前基线：`AGENTS.md:22-25` 曾写 Node >=18 / TypeScript CommonJS / tsup CJS；P4 已按用户授权同步更新为 ESM/Node 22.12.0 / tsup ESM。
 - 当前发布由 semantic-release 自动生成 release commit 并推回 master（`bd08a11` 即实例）；迁移期间必须避免直接把未确认的 dev 提交推 master。
 
 ### 4.3 发布/回滚策略
@@ -200,7 +200,7 @@ origin/master (正式，当前 bd08a11 / v1.47.0)
 6. **TS 7 策略**：确认 TypeScript 7 生态暂缓（保留 TS 6 最新补丁、Dependabot 大版本 ignore/人工 gate），待 `typescript-eslint`/`eslint-config-cmyr` 等兼容再升级？
 7. **工具链升级范围**：是否把 `ora 5→10`、`@semantic-release/*` 大版本、`@types/inquirer 10` 一并纳入 P3，还是只做 ESM/plop/ESLint/Vitest/TS 必需项？
 8. **模板相关依赖**：是否顺带更新 `src/utils/dependencies.ts` 中模板生成器注入的旧常见依赖（`fs-extra ^10`、`@types/fs-extra ^9`、`dayjs ^1.9.6` 等），还是保持本轮只做 CLI 自身？
-9. **外部模板命名**：是否在本批次同步修正 `spring-boot-v3-template` → 外部 `spring-boot-latest-template` 注册表名称/文档（不影响 ESM，可单独任务）？
+9. **外部模板命名**：已按用户决定同步修正 `spring-boot-v3-template` → `spring-boot-latest-template` 注册表名称与文档。
 
 ## 七、验证与评审清单
 

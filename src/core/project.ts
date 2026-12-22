@@ -7,7 +7,7 @@ import * as walk from 'acorn-walk'
 import lodash from 'lodash'
 
 import { PACKAGE_MANAGER } from '@/config/env'
-import { COMMON_DEPENDENCIES, NODE_DEPENDENCIES } from '@/utils/dependencies'
+import { resolveInjectedDependencyVersion } from '@/utils/dependencies'
 import { copyFilesFromTemplates, removeFiles } from '@/utils/files'
 import { asyncExec } from '@/utils/exec'
 import { readPackageJson, updatePackageJson } from '@/utils/package-json'
@@ -40,12 +40,13 @@ export async function initCommonDependencies(projectPath: string, answers: InitA
     const loading = ora('正在初始化 常见依赖……').start()
     try {
         const { commonDependencies = [] } = answers
+        const templateMeta = getTemplateMeta(answers.template)
         const pkg: IPackage = await readPackageJson(projectPath)
         const dependencies: Record<string, string> = Object.fromEntries(
             await Promise.all(
                 commonDependencies.map(async (name) => [
                     name,
-                    `^${await getNpmPackageVersion(name)}`,
+                    resolveInjectedDependencyVersion(name, templateMeta) ?? `^${await getNpmPackageVersion(name)}`,
                 ]),
             ),
         )
@@ -53,10 +54,10 @@ export async function initCommonDependencies(projectPath: string, answers: InitA
             await Promise.all(
                 commonDependencies
                     .map((name) => `@types/${name}`)
-                    .filter((name) => COMMON_DEPENDENCIES?.devDependencies?.[name] || NODE_DEPENDENCIES?.devDependencies?.[name])
+                    .filter((name) => resolveInjectedDependencyVersion(name, templateMeta))
                     .map(async (name) => [
                         name,
-                        `^${await getNpmPackageVersion(name)}`,
+                        resolveInjectedDependencyVersion(name, templateMeta) ?? `^${await getNpmPackageVersion(name)}`,
                     ]),
             ),
         )
