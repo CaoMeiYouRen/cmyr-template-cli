@@ -1,5 +1,5 @@
-import ora from 'ora'
 import lodash from 'lodash'
+import ora from '@/utils/spinner'
 
 import { InitAnswers, IPackage } from '@/types/interfaces'
 import { copyFilesFromTemplates } from '@/utils/files'

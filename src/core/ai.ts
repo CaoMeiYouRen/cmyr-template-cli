@@ -1,6 +1,6 @@
 import path from 'path'
-import ora from 'ora'
 import fs from 'fs-extra'
+import ora from '@/utils/spinner'
 import { getCurrentDir } from '@/utils/path'
 import { ProjectInfo, TemplateCliConfig, AiScaffoldingLink, AiL0Selection } from '@/types/interfaces'
 import { ejsRender } from '@/utils/ejs'

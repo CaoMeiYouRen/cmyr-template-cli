@@ -1,5 +1,5 @@
 import colors from '@colors/colors'
-import ora, { type Ora } from 'ora'
+import ora, { type Spinner } from '@/utils/spinner'
 import { InitAnswers, TemplateCliConfig, TemplateMeta } from '@/types/interfaces'
 import { asyncExec } from '@/utils/exec'
 import { getTemplateMeta } from '@/utils/template'
@@ -62,7 +62,7 @@ interface RepositoryInfo {
 }
 
 interface GithubRepoContext {
-    loading: Ora
+    loading: Spinner
     templateMeta: TemplateMeta
     cliConfig: TemplateCliConfig
     repository: RepositoryInfo
@@ -71,6 +71,7 @@ interface GithubRepoContext {
 async function handleGithubRepo({ loading, templateMeta, cliConfig, repository }: GithubRepoContext) {
     const authToken = cliConfig?.GITHUB_TOKEN
     if (!authToken) {
+        loading.stop()
         console.error(colors.red('未找到 github token ！跳过初始化！'))
         return
     }
@@ -148,7 +149,7 @@ async function handleGithubRepo({ loading, templateMeta, cliConfig, repository }
 }
 
 interface GiteeRepoContext {
-    loading: Ora
+    loading: Spinner
     repository: Pick<RepositoryInfo, 'name' | 'description'>
     cliConfig: TemplateCliConfig
 }
@@ -156,6 +157,7 @@ interface GiteeRepoContext {
 async function handleGiteeRepo({ loading, repository, cliConfig }: GiteeRepoContext): Promise<void> {
     const accessToken = cliConfig?.GITEE_TOKEN
     if (!accessToken) {
+        loading.stop()
         console.error(colors.red('未找到 gitee token ！跳过初始化！'))
         return
     }

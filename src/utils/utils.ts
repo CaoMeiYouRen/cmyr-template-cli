@@ -1,6 +1,5 @@
 import path from 'path'
 import colors from '@colors/colors'
-import ora, { type Ora } from 'ora'
 import axios from 'axios'
 import AdmZip from 'adm-zip'
 import fs from 'fs-extra'
@@ -9,6 +8,7 @@ import { REMOTES } from './constants'
 import { getFastUrl } from './api'
 import { getTemplateMeta } from './template'
 import { asyncExec } from './exec'
+import ora, { type Spinner } from '@/utils/spinner'
 // readPackageJson is used only in commented-out code below, keeping the import for future reference
 import { InitAnswers } from '@/types/interfaces'
 import { initRemoteGitRepo } from '@/core/git'
@@ -27,10 +27,13 @@ export async function downloadGitRepo(repository: string, destination: string) {
     return Promise.any([
         downloadAndExtractZip(fastRepo, destination, loading, repository),
         new Promise((_resolve, reject) => setTimeout(reject, 60 * 1000)),
-    ])
+    ]).catch((error) => {
+        loading.fail('下载模板失败！')
+        throw error
+    })
 }
 
-async function downloadAndExtractZip(url: string, destination: string, loading: Ora, repository: string) {
+async function downloadAndExtractZip(url: string, destination: string, loading: Spinner, repository: string) {
     try {
         const response = await axios.get(url, { responseType: 'arraybuffer' })
         const buffer = Buffer.from(response.data)

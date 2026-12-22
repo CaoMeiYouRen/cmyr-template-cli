@@ -1,10 +1,10 @@
 import path from 'path'
-import ora from 'ora'
 import fs from 'fs-extra'
 import JSON5 from 'json5'
 import * as acorn from 'acorn'
 import * as walk from 'acorn-walk'
 import lodash from 'lodash'
+import ora from '@/utils/spinner'
 
 import { PACKAGE_MANAGER } from '@/config/env'
 import { resolveInjectedDependencyVersion } from '@/utils/dependencies'

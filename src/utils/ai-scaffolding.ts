@@ -1,12 +1,12 @@
 import path from 'path'
 import os from 'os'
 import crypto, { randomUUID } from 'crypto'
-import ora from 'ora'
 import axios from 'axios'
 import AdmZip from 'adm-zip'
 import fs from 'fs-extra'
 import { REMOTES, GITHUB_API_URL } from './constants'
 import { copyL0Files } from './ai-l0-files'
+import ora from '@/utils/spinner'
 import { AiL0Selection, AiScaffoldingManifest, AiSourceConfig, TemplateCliConfig } from '@/types/interfaces'
 
 /**
@@ -389,12 +389,12 @@ export async function verifyAiScaffolding(projectPath: string): Promise<AiScaffo
  */
 export async function updateAiScaffolding(projectPath: string, config?: TemplateCliConfig): Promise<void> {
     const loading = ora('正在更新 AI 基建快照……').start()
-    const oldManifest = await readAiManifest(projectPath)
-    if (!oldManifest) {
-        loading.fail('未找到 .ai/manifest.json，请先通过脚手架初始化 AI 基建')
-        return
-    }
     try {
+        const oldManifest = await readAiManifest(projectPath)
+        if (!oldManifest) {
+            loading.fail('未找到 .ai/manifest.json，请先通过脚手架初始化 AI 基建')
+            return
+        }
         const source = getAiSourceConfig(config)
         const prepared = await prepareAgentsSource(source)
         try {

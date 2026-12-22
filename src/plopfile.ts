@@ -2,7 +2,6 @@ import path from 'path'
 import type { NodePlopAPI, ActionType } from 'plop'
 import type { QuestionCollection } from 'inquirer'
 import fs from 'fs-extra'
-import ora from 'ora'
 import { __DEV__ } from './config/env'
 import { InitAnswers, AIProjectSuggestion, AIProjectSummary } from './types/interfaces'
 import { initProject } from './utils/utils'
@@ -14,6 +13,7 @@ import { getTemplateMeta } from './utils/template'
 import { kebabCase, lintMd } from './utils/string'
 import { getAIProjectSuggestion, getAIProjectSummary } from './utils/ai-api'
 import { getCurrentDir } from './utils/path'
+import ora from '@/utils/spinner'
 
 const currentDir = getCurrentDir(import.meta.url)
 

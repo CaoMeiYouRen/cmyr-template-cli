@@ -1,8 +1,8 @@
 import path from 'path'
 import ejs from 'ejs'
-import ora from 'ora'
 import fs from 'fs-extra'
 import lodash from 'lodash'
+import ora from '@/utils/spinner'
 import { getCurrentDir } from '@/utils/path'
 
 import { ProjectInfo } from '@/types/interfaces'

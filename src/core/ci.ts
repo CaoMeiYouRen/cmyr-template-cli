@@ -1,7 +1,7 @@
 import path from 'path'
 import fs from 'fs-extra'
-import ora from 'ora'
 import yaml from 'yaml'
+import ora from '@/utils/spinner'
 import { InitAnswers, IPackage } from '@/types/interfaces'
 import { copyFilesFromTemplates, removeFiles } from '@/utils/files'
 import { readPackageJson } from '@/utils/package-json'
