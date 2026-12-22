@@ -1,5 +1,12 @@
 # cmyr-template-cli
 
+# [2.0.0-beta.2](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v2.0.0-beta.1...v2.0.0-beta.2) (2026-12-22)
+
+
+### 🐛 Bug 修复
+
+* **templates:** 修复 npm 打包缺失 .npmrc 模板 ([ff1740e](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/ff1740e))
+
 # [2.0.0-beta.1](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v1.47.0...v2.0.0-beta.1) (2026-12-22)
 
 
