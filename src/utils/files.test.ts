@@ -1,4 +1,5 @@
 import path from 'path'
+import nodeFs from 'fs'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 vi.mock('fs-extra', () => ({
@@ -6,6 +7,7 @@ vi.mock('fs-extra', () => ({
         pathExists: vi.fn().mockResolvedValue(false) as any,
         remove: vi.fn(),
         copyFile: vi.fn(),
+        ensureDir: vi.fn(),
     },
 }))
 
@@ -19,9 +21,9 @@ vi.mock('ora', () => ({
 
 import fs from 'fs-extra'
 import { getCurrentDir } from './path'
-import { copyFilesFromTemplates, removeFiles } from './files'
+import { copyFilesFromTemplates, copyTemplateFile, removeFiles } from './files'
 
-const fsMock = vi.mocked(fs as unknown as { pathExists: ReturnType<typeof vi.fn>, remove: ReturnType<typeof vi.fn>, copyFile: ReturnType<typeof vi.fn> }, true)
+const fsMock = vi.mocked(fs as unknown as { pathExists: ReturnType<typeof vi.fn>, remove: ReturnType<typeof vi.fn>, copyFile: ReturnType<typeof vi.fn>, ensureDir: ReturnType<typeof vi.fn> }, true)
 
 describe('copyFilesFromTemplates', () => {
     const projectPath = '/project'
@@ -83,5 +85,30 @@ describe('removeFiles', () => {
         fsMock.pathExists.mockResolvedValueOnce(true)
         fsMock.remove.mockRejectedValueOnce(new Error('fail'))
         await expect(removeFiles(projectPath, ['README.md'])).rejects.toThrow('fail')
+    })
+})
+
+
+describe('copyTemplateFile', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+    })
+
+    it('复制指定模板文件到目标文件名', async () => {
+        await copyTemplateFile('/project', 'npmrc', '.npmrc')
+        expect(fsMock.ensureDir).toHaveBeenCalledWith('/project')
+        expect(fsMock.copyFile).toHaveBeenCalledWith(
+            path.join(getCurrentDir(import.meta.url), '../templates/', 'npmrc'),
+            path.join('/project', '.npmrc'),
+        )
+    })
+})
+
+
+describe('templates/npmrc 打包守卫', () => {
+    it('模板文件命名为 npmrc 且不存在会被 npm pack 排除的 .npmrc', () => {
+        const templatesDir = path.resolve('templates')
+        expect(nodeFs.existsSync(path.join(templatesDir, 'npmrc'))).toBe(true)
+        expect(nodeFs.existsSync(path.join(templatesDir, '.npmrc'))).toBe(false)
     })
 })

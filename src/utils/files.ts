@@ -35,6 +35,16 @@ export async function copyFilesFromTemplates(projectPath: string, files: string[
 }
 
 /**
+ * 从 templates 复制单个文件到指定目标路径
+ */
+export async function copyTemplateFile(projectPath: string, templateFile: string, targetFile: string) {
+    const templatePath = path.join(getCurrentDir(import.meta.url), '../templates/', templateFile)
+    const targetPath = path.join(projectPath, targetFile)
+    await fs.ensureDir(path.dirname(targetPath))
+    await fs.copyFile(templatePath, targetPath)
+}
+
+/**
  * 删除根目录下的指定文件
  *
  * @author CaoMeiYouRen
