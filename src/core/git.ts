@@ -1,5 +1,5 @@
 import colors from '@colors/colors'
-import ora from 'ora'
+import ora, { type Ora } from 'ora'
 import { InitAnswers, TemplateCliConfig, TemplateMeta } from '@/types/interfaces'
 import { asyncExec } from '@/utils/exec'
 import { getTemplateMeta } from '@/utils/template'
@@ -62,7 +62,7 @@ interface RepositoryInfo {
 }
 
 interface GithubRepoContext {
-    loading: ora.Ora
+    loading: Ora
     templateMeta: TemplateMeta
     cliConfig: TemplateCliConfig
     repository: RepositoryInfo
@@ -148,7 +148,7 @@ async function handleGithubRepo({ loading, templateMeta, cliConfig, repository }
 }
 
 interface GiteeRepoContext {
-    loading: ora.Ora
+    loading: Ora
     repository: Pick<RepositoryInfo, 'name' | 'description'>
     cliConfig: TemplateCliConfig
 }

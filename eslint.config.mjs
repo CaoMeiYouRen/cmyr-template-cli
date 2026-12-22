@@ -1,7 +1,6 @@
 // eslint.config.mjs
 import { defineConfig, globalIgnores } from 'eslint/config'
 import cmyr from 'eslint-config-cmyr'
-import tseslint from 'typescript-eslint'
 import { __WARN__, createLanguageOptions } from 'eslint-config-cmyr/utils'
 
 export default defineConfig([
@@ -22,12 +21,6 @@ export default defineConfig([
     },
     {
         files: ['**/*.{ts,tsx,mts,cts}'],
-        extends: [
-            // tseslint.configs.recommendedTypeChecked,
-        ],
-        plugins: {
-            tseslint,
-        },
         languageOptions: createLanguageOptions({}, {
             projectService: {
                 defaultProject: 'tsconfig.json',

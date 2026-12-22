@@ -1,6 +1,6 @@
 import path from 'path'
 import colors from '@colors/colors'
-import ora from 'ora'
+import ora, { type Ora } from 'ora'
 import axios from 'axios'
 import AdmZip from 'adm-zip'
 import fs from 'fs-extra'
@@ -30,7 +30,7 @@ export async function downloadGitRepo(repository: string, destination: string) {
     ])
 }
 
-async function downloadAndExtractZip(url: string, destination: string, loading: ora.Ora, repository: string) {
+async function downloadAndExtractZip(url: string, destination: string, loading: Ora, repository: string) {
     try {
         const response = await axios.get(url, { responseType: 'arraybuffer' })
         const buffer = Buffer.from(response.data)
