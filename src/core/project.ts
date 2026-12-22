@@ -8,7 +8,7 @@ import lodash from 'lodash'
 
 import { PACKAGE_MANAGER } from '@/config/env'
 import { resolveInjectedDependencyVersion } from '@/utils/dependencies'
-import { copyFilesFromTemplates, removeFiles } from '@/utils/files'
+import { copyTemplateFile, removeFiles } from '@/utils/files'
 import { asyncExec } from '@/utils/exec'
 import { readPackageJson, updatePackageJson } from '@/utils/package-json'
 import { InitAnswers, IPackage, ProjectInfo } from '@/types/interfaces'
@@ -24,8 +24,7 @@ const { cloneDeep, merge } = lodash
 export async function installNpmPackages(projectPath: string) {
     const loading = ora('正在安装依赖……').start()
     try {
-        const files = ['.npmrc']
-        await copyFilesFromTemplates(projectPath, files)
+        await copyTemplateFile(projectPath, 'npmrc', '.npmrc')
         await asyncExec(`${PACKAGE_MANAGER} i`, {
             cwd: projectPath,
         })
