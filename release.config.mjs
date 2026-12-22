@@ -4,6 +4,10 @@ const { name } = pkg
  * @type {import('semantic-release').GlobalConfig}
  */
 export default {
+    branches: [
+        'master',
+        { name: 'beta', prerelease: true },
+    ],
     plugins: [
         [
             '@semantic-release/commit-analyzer',
