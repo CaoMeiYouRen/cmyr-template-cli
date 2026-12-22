@@ -1,6 +1,7 @@
 import path from 'path'
 import ora from 'ora'
 import fs from 'fs-extra'
+import { getCurrentDir } from '@/utils/path'
 import { ProjectInfo, TemplateCliConfig, AiScaffoldingLink, AiL0Selection } from '@/types/interfaces'
 import { ejsRender } from '@/utils/ejs'
 import { copyFilesFromTemplates } from '@/utils/files'
@@ -15,6 +16,8 @@ import {
     PreparedAiSource,
 } from '@/utils/ai-scaffolding'
 import { buildAgentsMdL1Section, replaceAgentsTemplateTodos } from '@/pure/agents-md'
+
+const currentDir = getCurrentDir(import.meta.url)
 
 /**
  * 跨 agent 目录链接映射（权威源：.github/skills、.github/agents）
@@ -45,6 +48,7 @@ const AI_FILE_LINK_MAPPINGS = [
  * @param projectInfo 项目信息
  * @param config CLI 全局配置（可选，用于读取 AI 技能资产源）
  */
+
 export async function initAIScaffolding(
     projectPath: string,
     projectInfo: ProjectInfo,
@@ -281,7 +285,7 @@ export async function initCopilotInstructions(
             await fs.mkdirp(githubDir)
         }
 
-        const templatePath = path.join(__dirname, '../templates/.github/copilot-instructions.md.ejs')
+        const templatePath = path.join(currentDir, '../templates/.github/copilot-instructions.md.ejs')
 
         // Copilot 指令是静态内容，不需要动态数据
         await ejsRender(templatePath, {}, outputPath)
@@ -315,7 +319,7 @@ export async function initCursorRules(
             return
         }
 
-        const templatePath = path.join(__dirname, '../templates/.cursorrules.ejs')
+        const templatePath = path.join(currentDir, '../templates/.cursorrules.ejs')
 
         // Cursor rules 是静态内容，不需要动态数据
         await ejsRender(templatePath, {}, outputPath)
@@ -349,7 +353,7 @@ export async function initWindsurfRules(
             return
         }
 
-        const templatePath = path.join(__dirname, '../templates/.windsurfrules.ejs')
+        const templatePath = path.join(currentDir, '../templates/.windsurfrules.ejs')
 
         // Windsurf rules 是静态内容，不需要动态数据
         await ejsRender(templatePath, {}, outputPath)

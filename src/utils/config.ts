@@ -1,8 +1,11 @@
 import path from 'path'
 import os from 'os'
 import fs from 'fs-extra'
-import { mergeWith } from 'lodash'
+import lodash from 'lodash'
+
 import { TemplateCliConfig } from '@/types/interfaces'
+
+const { mergeWith } = lodash
 
 /**
  * 载入 CLI 全局配置（.ctrc）

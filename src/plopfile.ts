@@ -13,6 +13,9 @@ import { getGitUserName } from './utils/git'
 import { getTemplateMeta } from './utils/template'
 import { kebabCase, lintMd } from './utils/string'
 import { getAIProjectSuggestion, getAIProjectSummary } from './utils/ai-api'
+import { getCurrentDir } from './utils/path'
+
+const currentDir = getCurrentDir(import.meta.url)
 
 module.exports = function (plop: NodePlopAPI) {
     plop.setActionType('initProject', initProject)
@@ -236,7 +239,7 @@ module.exports = function (plop: NodePlopAPI) {
                     name: 'license',
                     message: '请选择开源协议',
                     async choices() {
-                        return fs.readdir(path.join(__dirname, '../templates/licenses/'))
+                        return fs.readdir(path.join(currentDir, '../templates/licenses/'))
                     },
                     default: 'MIT',
                     when(answers: InitAnswers) {

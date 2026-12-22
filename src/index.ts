@@ -5,11 +5,13 @@ import minimist from 'minimist'
 import fs from 'fs-extra'
 import { loadTemplateCliConfig } from './utils/config'
 import { aiUpdateCommand } from './commands/ai-update'
+import { getCurrentDir } from './utils/path'
 
 const program = new Command('ct')
     .description('草梅项目创建器')
 
-const pkg = fs.readJSONSync(path.join(__dirname, '../package.json'))
+const currentDir = getCurrentDir(import.meta.url)
+const pkg = fs.readJSONSync(path.join(currentDir, '../package.json'))
 program.version(pkg?.version || '1.0.0', '-v, --version')
 
 const args = process.argv.slice(2)
@@ -27,7 +29,7 @@ const create = new Command('create')
     .action(() => {
         Plop.launch({
             cwd: argv.cwd,
-            configPath: path.resolve(__dirname, './plopfile.js'),
+            configPath: path.resolve(currentDir, './plopfile.js'),
             require: argv.require,
             completion: argv.completion,
         }, (env) => run(env, undefined, true),

@@ -3,9 +3,10 @@ import path from 'path'
 import ora from 'ora'
 import fs from 'fs-extra'
 import JSON5 from 'json5'
-import acorn from 'acorn'
-import walk from 'acorn-walk'
-import { cloneDeep, merge } from 'lodash'
+import * as acorn from 'acorn'
+import * as walk from 'acorn-walk'
+import lodash from 'lodash'
+
 import { PACKAGE_MANAGER } from '@/config/env'
 import { COMMON_DEPENDENCIES, NODE_DEPENDENCIES } from '@/utils/dependencies'
 import { copyFilesFromTemplates, removeFiles } from '@/utils/files'
@@ -18,6 +19,8 @@ import { getAuthorWebsiteFromGithubAPI, getFastUrl, getLtsNodeVersionByHtml, get
 import { getTemplateMeta } from '@/utils/template'
 import { sortKey } from '@/pure/common'
 import { NODE_INDEX_URL, NODEJS_URLS } from '@/utils/constants'
+
+const { cloneDeep, merge } = lodash
 
 export async function installNpmPackages(projectPath: string) {
     const loading = ora('正在安装依赖……').start()

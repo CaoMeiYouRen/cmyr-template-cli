@@ -1,7 +1,10 @@
-import { merge, uniq } from 'lodash'
+import lodash from 'lodash'
+
 import { IPackage, InitAnswers, ProjectInfo, ProjectPrerequisite, TemplateCliConfig, TemplateMeta } from '@/types/interfaces'
 import { kebabCase } from '@/utils/string'
 import { cleanText } from '@/pure/common'
+
+const { merge, uniq } = lodash
 
 export interface BuildProjectInfoParams {
     answers: InitAnswers

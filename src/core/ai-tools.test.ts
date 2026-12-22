@@ -2,6 +2,7 @@ import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import fs from 'fs-extra'
 import ora from 'ora'
+import { getCurrentDir } from '@/utils/path'
 import { initCopilotInstructions, initCursorRules, initWindsurfRules, initClaudeDirectory, initCursorDirectory } from '@/core/ai'
 
 type FsMock = {
@@ -100,7 +101,7 @@ describe('initCopilotInstructions', () => {
 
         expect(fsMock.mkdirp).toHaveBeenCalledWith(path.join(projectPath, '.github'))
         expect(ejsRenderMock).toHaveBeenCalledWith(
-            path.join(__dirname, '../templates/.github/copilot-instructions.md.ejs'),
+            path.join(getCurrentDir(import.meta.url), '../templates/.github/copilot-instructions.md.ejs'),
             {},
             path.join(projectPath, '.github/copilot-instructions.md'),
         )
@@ -145,7 +146,7 @@ describe('initCursorRules', () => {
         await initCursorRules(projectPath)
 
         expect(ejsRenderMock).toHaveBeenCalledWith(
-            path.join(__dirname, '../templates/.cursorrules.ejs'),
+            path.join(getCurrentDir(import.meta.url), '../templates/.cursorrules.ejs'),
             {},
             path.join(projectPath, '.cursorrules'),
         )
@@ -177,7 +178,7 @@ describe('initWindsurfRules', () => {
         await initWindsurfRules(projectPath)
 
         expect(ejsRenderMock).toHaveBeenCalledWith(
-            path.join(__dirname, '../templates/.windsurfrules.ejs'),
+            path.join(getCurrentDir(import.meta.url), '../templates/.windsurfrules.ejs'),
             {},
             path.join(projectPath, '.windsurfrules'),
         )

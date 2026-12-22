@@ -1,12 +1,15 @@
 import path from 'path'
 import fs from 'fs-extra'
 import ora from 'ora'
+import { getCurrentDir } from '@/utils/path'
 import { InitAnswers } from '@/types/interfaces'
 import { copyFilesFromTemplates } from '@/utils/files'
 import { ejsRender } from '@/utils/ejs'
 import { getTemplateMeta } from '@/utils/template'
 import { readPackageJson } from '@/utils/package-json'
 import { buildDockerPlan, shouldCopyDockerMinifyScript } from '@/pure/docker'
+
+const currentDir = getCurrentDir(import.meta.url)
 
 export async function initDocker(projectPath: string, answers: InitAnswers) {
     const loading = ora('正在初始化 Docker ……').start()
@@ -32,7 +35,7 @@ export async function initDocker(projectPath: string, answers: InitAnswers) {
                 if (!plan.templateRelativePath) {
                     throw new Error('缺少 Java Dockerfile 模板路径')
                 }
-                await renderDockerfile(path.join(__dirname, '../templates/', plan.templateRelativePath), dockerfilePath, { javaVersion: templateMeta?.javaVersion })
+                await renderDockerfile(path.join(currentDir, '../templates/', plan.templateRelativePath), dockerfilePath, { javaVersion: templateMeta?.javaVersion })
                 break
             case 'node-ejs':
                 await renderNodeDockerfile(projectPath, dockerfilePath, plan.templateRelativePath)
@@ -76,11 +79,11 @@ async function renderDockerfile(templatePath: string, destination: string, data:
 
 async function renderNodeDockerfile(projectPath: string, destination: string, templateRelativePath?: string) {
     const pkg = await readPackageJson(projectPath)
-    const templatePath = path.join(__dirname, '../templates/', templateRelativePath ?? 'Dockerfile')
+    const templatePath = path.join(currentDir, '../templates/', templateRelativePath ?? 'Dockerfile')
     await ejsRender(templatePath, { mainFile: pkg?.main }, destination)
 }
 
 async function copyDockerfile(templateRelativePath: string | undefined, destination: string) {
-    const templatePath = path.join(__dirname, '../templates/', templateRelativePath ?? 'Dockerfile')
+    const templatePath = path.join(currentDir, '../templates/', templateRelativePath ?? 'Dockerfile')
     await fs.copyFile(templatePath, destination)
 }

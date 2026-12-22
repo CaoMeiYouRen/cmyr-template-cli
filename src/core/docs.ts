@@ -2,11 +2,16 @@ import path from 'path'
 import ejs from 'ejs'
 import ora from 'ora'
 import fs from 'fs-extra'
-import { unescape } from 'lodash'
+import lodash from 'lodash'
+import { getCurrentDir } from '@/utils/path'
+
 import { ProjectInfo } from '@/types/interfaces'
 import { lintMd } from '@/utils/string'
 import { removeFiles, copyFilesFromTemplates } from '@/utils/files'
 import { ejsRender } from '@/utils/ejs'
+
+const { unescape } = lodash
+const currentDir = getCurrentDir(import.meta.url)
 
 interface MarkdownTemplateInitOptions {
     projectPath: string
@@ -29,7 +34,7 @@ async function renderMarkdownTemplate({
 }: MarkdownTemplateInitOptions) {
     const loading = ora(loadingText).start()
     try {
-        const templatePath = path.join(__dirname, '../templates/', templateRelativePath)
+        const templatePath = path.join(currentDir, '../templates/', templateRelativePath)
         const template = (await fs.readFile(templatePath, 'utf8')).toString()
         const targetRelativePath = destinationRelativePath || templateRelativePath
         const targetPath = path.join(projectPath, targetRelativePath)
@@ -50,6 +55,7 @@ async function renderMarkdownTemplate({
         console.error(error)
     }
 }
+
 
 export async function initReadme(projectPath: string, projectInfos: ProjectInfo) {
     await renderMarkdownTemplate({
@@ -111,7 +117,7 @@ export async function initLicense(projectPath: string, projectInfos: ProjectInfo
     const loading = ora('正在初始化 LICENSE ……').start()
     try {
         const { license } = projectInfos
-        const templatePath = path.join(__dirname, '../templates/licenses/', license)
+        const templatePath = path.join(currentDir, '../templates/licenses/', license)
         if (!await fs.pathExists(templatePath)) {
             loading.fail('无效的 LICENSE Name')
             return
@@ -163,7 +169,7 @@ export async function initFunding(projectPath: string, projectInfos: ProjectInfo
             loading.succeed('未启用 Funding 支持，跳过 Funding 初始化')
             return
         }
-        const templatePath = path.join(__dirname, '../templates/.github/FUNDING.yml')
+        const templatePath = path.join(currentDir, '../templates/.github/FUNDING.yml')
         const newPath = path.join(projectPath, '.github/FUNDING.yml')
         await ejsRender(templatePath, { afdianUsername: projectInfos.afdianUsername }, newPath)
         loading.succeed('Funding 初始化成功！')

@@ -18,6 +18,7 @@ vi.mock('ora', () => ({
 }))
 
 import fs from 'fs-extra'
+import { getCurrentDir } from './path'
 import { copyFilesFromTemplates, removeFiles } from './files'
 
 const fsMock = vi.mocked(fs as unknown as { pathExists: ReturnType<typeof vi.fn>, remove: ReturnType<typeof vi.fn>, copyFile: ReturnType<typeof vi.fn> }, true)
@@ -25,7 +26,7 @@ const fsMock = vi.mocked(fs as unknown as { pathExists: ReturnType<typeof vi.fn>
 describe('copyFilesFromTemplates', () => {
     const projectPath = '/project'
     const templateFile = 'README.md'
-    const templatePath = path.join(__dirname, '../templates/', templateFile)
+    const templatePath = path.join(getCurrentDir(import.meta.url), '../templates/', templateFile)
 
     beforeEach(() => {
         vi.clearAllMocks()

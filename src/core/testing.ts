@@ -1,8 +1,11 @@
 import ora from 'ora'
-import { merge } from 'lodash'
+import lodash from 'lodash'
+
 import { InitAnswers, IPackage } from '@/types/interfaces'
 import { copyFilesFromTemplates } from '@/utils/files'
 import { readPackageJson, updatePackageJson } from '@/utils/package-json'
+
+const { merge } = lodash
 
 export async function initTest(projectPath: string, answers: InitAnswers) {
     const loading = ora('正在初始化测试 ……').start()
