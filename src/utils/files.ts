@@ -1,7 +1,7 @@
 import path from 'path'
 import fs from 'fs-extra'
-import ora from 'ora'
 import { getCurrentDir } from './path'
+import ora from '@/utils/spinner'
 
 /**
  * 从 templates 复制文件到 项目根目录，如果文件已存在会先删除后更新

@@ -1,6 +1,6 @@
 import path from 'path'
 import fs from 'fs-extra'
-import ora from 'ora'
+import ora from '@/utils/spinner'
 import { getCurrentDir } from '@/utils/path'
 import { InitAnswers } from '@/types/interfaces'
 import { copyFilesFromTemplates } from '@/utils/files'
