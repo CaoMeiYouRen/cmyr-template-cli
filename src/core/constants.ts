@@ -106,7 +106,7 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
     //     priority: 0,
     //     tags: ['uni-app'],
     // },
-    // 低维护（2026-12-22）：仍可选，暂不主动升级，仅做必要安全与兼容修复
+    // 低维护（2026-12-22）：仍可选，暂不主动升级大版本，仅做必要安全与兼容修复
     {
         name: 'uni-vite2-template',
         language: 'vue',
@@ -142,6 +142,7 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
     //     docker: false,
     //     priority: 0,
     // },
+    // 低维护（2026-12-22）：仍可选，暂不主动升级大版本，仅做必要安全与兼容修复
     {
         name: 'ts-template',
         language: 'typescript',

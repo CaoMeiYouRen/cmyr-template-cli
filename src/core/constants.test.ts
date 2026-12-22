@@ -40,6 +40,16 @@ describe('TEMPLATES_META_LIST', () => {
         }
     })
 
+    it('低维护模板仍保持可选', () => {
+        const lowMaintenanceTemplates = [
+            'ts-template',
+            'express-template',
+            'github-action-template',
+            'uni-vite2-template',
+        ]
+        expect(names).toEqual(expect.arrayContaining(lowMaintenanceTemplates))
+    })
+
     it('模板名称不重复', () => {
         expect(new Set(names).size).toBe(names.length)
     })
