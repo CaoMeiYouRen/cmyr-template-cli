@@ -1,5 +1,12 @@
 # cmyr-template-cli
 
+## [1.47.1](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v1.47.0...v1.47.1) (2026-12-22)
+
+
+### 🐛 Bug 修复
+
+* **deps:** 升级 vite 至 8.4.5 ([8fc113a](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/8fc113a))
+
 # [1.47.0](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v1.46.1...v1.47.0) (2026-12-22)
 
 
