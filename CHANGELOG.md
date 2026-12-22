@@ -1,5 +1,12 @@
 # cmyr-template-cli
 
+# [2.0.0-beta.3](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v2.0.0-beta.2...v2.0.0-beta.3) (2026-12-22)
+
+
+### 🐛 Bug 修复
+
+* **deps:** 将 vite 安全升级同步到 ESM 2.0 分支 ([6e0570b](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/6e0570b))
+
 # [2.0.0-beta.2](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v2.0.0-beta.1...v2.0.0-beta.2) (2026-12-22)
 
 
