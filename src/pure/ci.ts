@@ -11,8 +11,8 @@ export interface WorkflowOptions {
 }
 
 export function buildWorkflowPlan(options: WorkflowOptions): WorkflowPlan {
-    const filesToCopy = ['.github/workflows/test.yml', '.github/workflows/todo.yml']
-    const filesToRemove = ['.github/workflows/auto-merge.yml', '.github/release.yml']
+    const filesToCopy = ['.github/workflows/test.yml']
+    const filesToRemove = ['.github/workflows/auto-merge.yml', '.github/release.yml', '.github/workflows/todo.yml']
     const releaseWorkflow = '.github/workflows/release.yml'
     if (options.isInitSemanticRelease) {
         filesToCopy.push(releaseWorkflow)
