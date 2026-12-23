@@ -45,8 +45,8 @@
 ### 2.2 现有模板治理状态（保持不动）
 
 - `src/core/constants.ts`：15 个启用模板、6 个已注释停用模板、4 个低维护模板（`ts-template`、`express-template`、`github-action-template`、`uni-vite2-template`）。
-- `README.md` 的「模板列表」已与启用模板一致；本轮不改模板注册表。
-- 注意：`spring-boot-v3-template` 外部仓库实际已重命名为 `spring-boot-latest-template`，已在 P4 同步修正注册表名称与文档。
+- `README.md` 的「模板列表」已与启用模板一致；模板注册表维持 15 个启用模板，本次仅按授权完成外部模板命名对齐与旧名别名兼容。
+- 注意：`spring-boot-v3-template` 外部仓库实际已重命名为 `spring-boot-latest-template`，CLI 常量已对齐为 `spring-boot-latest-template` 并提供 `spring-boot-v3-template` 旧名别名兼容。
 
 ## 三、现状与迁移卡点清单
 
@@ -200,7 +200,7 @@ origin/master (正式，当前 bd08a11 / v1.47.0)
 6. **TS 7 策略**：确认 TypeScript 7 生态暂缓（保留 TS 6 最新补丁、Dependabot 大版本 ignore/人工 gate），待 `typescript-eslint`/`eslint-config-cmyr` 等兼容再升级？
 7. **工具链升级范围**：是否把 `ora 5→10`、`@semantic-release/*` 大版本、`@types/inquirer 10` 一并纳入 P3，还是只做 ESM/plop/ESLint/Vitest/TS 必需项？
 8. **模板相关依赖**：是否顺带更新 `src/utils/dependencies.ts` 中模板生成器注入的旧常见依赖（`fs-extra ^10`、`@types/fs-extra ^9`、`dayjs ^1.9.6` 等），还是保持本轮只做 CLI 自身？
-9. **外部模板命名**：已按用户决定同步修正 `spring-boot-v3-template` → `spring-boot-latest-template` 注册表名称与文档。
+9. **外部模板命名**：已同步修正为 `spring-boot-latest-template`，保留 `spring-boot-v3-template` 旧名别名兼容。
 
 ## 七、验证与评审清单
 

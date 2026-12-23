@@ -213,7 +213,7 @@ export type TemplateMeta = {
     /**
      * Java 版本，非 Java 项目为0
      */
-    javaVersion?: 0 | 8 | 17
+    javaVersion?: 0 | 8 | 17 | 21
     /**
      * 是否支持使用 Docker
      */

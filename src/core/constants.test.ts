@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TEMPLATES_META_LIST } from './constants'
+import { TEMPLATE_NAME_ALIASES, TEMPLATES_META_LIST } from './constants'
 
 describe('TEMPLATES_META_LIST', () => {
     const names = TEMPLATES_META_LIST.map((template) => template.name)
@@ -33,7 +33,6 @@ describe('TEMPLATES_META_LIST', () => {
             'uni-template',
             'tsup-template',
             'spring-boot-template',
-            'spring-boot-v3-template',
             'vite2-vue2-template',
         ]
         for (const name of removedTemplates) {
@@ -49,6 +48,18 @@ describe('TEMPLATES_META_LIST', () => {
             'uni-vite2-template',
         ]
         expect(names).toEqual(expect.arrayContaining(lowMaintenanceTemplates))
+    })
+
+    it('spring-boot 模板已对齐 Java 21 与最新仓库名', () => {
+        const springBoot = TEMPLATES_META_LIST.find((template) => template.name === 'spring-boot-latest-template')
+        expect(springBoot?.javaVersion).toBe(21)
+        expect(TEMPLATES_META_LIST.some((template) => template.name === 'spring-boot-v3-template')).toBe(false)
+    })
+
+    it('模板别名均指向已启用模板', () => {
+        for (const target of Object.values(TEMPLATE_NAME_ALIASES)) {
+            expect(names).toContain(target)
+        }
     })
 
     it('模板名称不重复', () => {

@@ -279,9 +279,16 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
         language: 'java',
         runtime: 'java',
         vueVersion: 0,
-        javaVersion: 17,
+        javaVersion: 21,
         docker: true,
         priority: 0,
         tags: ['spring-boot'],
     },
 ]
+
+/**
+ * 旧模板名兼容映射：避免历史选择名失效
+ */
+export const TEMPLATE_NAME_ALIASES: Record<string, string> = {
+    'spring-boot-v3-template': 'spring-boot-latest-template',
+}
