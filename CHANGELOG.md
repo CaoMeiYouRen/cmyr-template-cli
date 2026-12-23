@@ -1,5 +1,13 @@
 # cmyr-template-cli
 
+# [2.0.0-beta.5](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v2.0.0-beta.4...v2.0.0-beta.5) (2026-12-23)
+
+
+### 🐛 Bug 修复
+
+* **templates:** 修复 vitest 模板与 Docker 模板依赖 ([b6b490d](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/b6b490d))
+* **templates:** 对齐 Spring Boot 模板名与 Java 21 ([2c88f94](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/2c88f94))
+
 # [2.0.0-beta.4](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v2.0.0-beta.3...v2.0.0-beta.4) (2026-12-22)
 
 
