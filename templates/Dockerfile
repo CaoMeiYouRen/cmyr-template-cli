@@ -1,9 +1,9 @@
-FROM caomeiyouren/alpine-nodejs:latest AS nodejs
+FROM caomeiyouren/alpine-nodejs:26.15.1-alpine3.23 AS nodejs
 
 # RUN npm config set registry https://registry.npmmirror.com && \
 #     pnpm config set registry https://registry.npmmirror.com
 
-FROM caomeiyouren/alpine-nodejs-minimize:latest AS runtime
+FROM caomeiyouren/alpine-nodejs-minimize:26.15.1-alpine3.23 AS runtime
 
 # 阶段一：构建阶段
 FROM nodejs AS builder
@@ -23,7 +23,7 @@ FROM nodejs AS docker-minifier
 
 WORKDIR /app
 
-RUN pnpm add @vercel/nft@0.24.4 fs-extra@11.2.0 --save-prod
+RUN pnpm add @vercel/nft@1.11.23 fs-extra@11.4.1 --save-prod
 
 COPY --from=builder /app /app
 
