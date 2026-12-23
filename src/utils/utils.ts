@@ -7,7 +7,7 @@ import fs from 'fs-extra'
 import { PACKAGE_MANAGER } from '../config/env'
 import { REMOTES } from './constants'
 import { getFastUrl } from './api'
-import { getTemplateMeta } from './template'
+import { getTemplateMeta, resolveTemplateName } from './template'
 import { asyncExec } from './exec'
 // readPackageJson is used only in commented-out code below, keeping the import for future reference
 import { InitAnswers } from '@/types/interfaces'
@@ -86,7 +86,8 @@ export async function initProject(answers: unknown) {
     const typedAnswers = answers as InitAnswers
     const { name, template } = typedAnswers
     const projectPath = path.join(process.cwd(), name)
-    await downloadGitRepo(`CaoMeiYouRen/${template}`, projectPath)
+    const templateName = resolveTemplateName(template)
+    await downloadGitRepo(`CaoMeiYouRen/${templateName}`, projectPath)
     await init(projectPath, typedAnswers)
     return '- 下载项目模板成功！'
 }

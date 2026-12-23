@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getTemplateMeta } from './template'
+import { getTemplateMeta, resolveTemplateName } from './template'
 
 describe('getTemplateMeta', () => {
     it('returns metadata for a known template name', () => {
@@ -16,6 +16,17 @@ describe('getTemplateMeta', () => {
     it('throws for invalid input values', () => {
         expect(() => getTemplateMeta(null as unknown as string)).toThrow('Unknown template: null')
         expect(() => getTemplateMeta('' as string)).toThrow('Unknown template: ')
+    })
+
+    it('resolves legacy spring-boot-v3-template alias', () => {
+        const meta = getTemplateMeta('spring-boot-v3-template')
+        expect(meta.name).toBe('spring-boot-latest-template')
+        expect(meta.javaVersion).toBe(21)
+    })
+
+    it('resolves template name aliases', () => {
+        expect(resolveTemplateName('spring-boot-v3-template')).toBe('spring-boot-latest-template')
+        expect(resolveTemplateName('ts-template')).toBe('ts-template')
     })
 
     it('throws for removed templates', () => {

@@ -263,7 +263,7 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
         priority: 0,
         tags: ['gin'],
     },
-    // 已淘汰（2026-12-22）：外部仓库已归档，Spring Boot 2.7/Java 8 已由 spring-boot-v3-template 替代
+    // 已淘汰（2026-12-22）：外部仓库已归档，Spring Boot 2.7/Java 8 已由 spring-boot-latest-template 替代
     // {
     //     name: 'spring-boot-template',
     //     language: 'java',
@@ -275,13 +275,20 @@ export const TEMPLATES_META_LIST: TemplateMeta[] = [
     //     tags: ['spring-boot'],
     // },
     {
-        name: 'spring-boot-v3-template',
+        name: 'spring-boot-latest-template',
         language: 'java',
         runtime: 'java',
         vueVersion: 0,
-        javaVersion: 17,
+        javaVersion: 21,
         docker: true,
         priority: 0,
-        tags: ['spring-boot-v3'],
+        tags: ['spring-boot'],
     },
 ]
+
+/**
+ * 旧模板名兼容映射：避免历史选择名失效
+ */
+export const TEMPLATE_NAME_ALIASES: Record<string, string> = {
+    'spring-boot-v3-template': 'spring-boot-latest-template',
+}
