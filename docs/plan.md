@@ -2,7 +2,7 @@
 
 > 版本：v1.1 | 日期：2026-03-31
 >
-> 相关规划（已确认，dev 分支实施中）：[CJS → ESM 与大版本工具链迁移方案](./plans/cjs-to-esm-migration.md)（索引见 [plans/README.md](./plans/README.md)）
+> 相关规划（已实施完成，beta 2.0.0-beta.5 已验证，待正式 2.0.0 发布）：[CJS → ESM 与大版本工具链迁移方案](./plans/cjs-to-esm-migration.md)（索引见 [plans/README.md](./plans/README.md)）
 
 ## 一、项目概述
 

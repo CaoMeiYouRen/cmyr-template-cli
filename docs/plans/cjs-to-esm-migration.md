@@ -1,9 +1,9 @@
 # cmyr-template-cli CJS → ESM 与大版本工具链迁移方案
 
-> 状态：**已确认，dev 分支实施中（P0–P4）**
-> 日期：2026-12-22  
-> 目标版本：建议 **2.0.0**（major，最终以用户裁定为准）  
-> 适用仓库：`cmyr-template-cli`（用户已于 2026-12-22 确认；当前在 dev 分支推进 P0–P4，仅做 beta 预览，不合并 master、不正式发布 2.0.0）
+> 状态：**已实施完成（P0–P4），beta 2.0.0-beta.5 已验证；待正式 2.0.0 合并/发布确认**
+> 日期：2026-12-22（2026-12-28 更新状态）  
+> 目标版本：**2.0.0**（major，已确认；正式发布时点待确认）  
+> 适用仓库：`cmyr-template-cli`（用户已于 2026-12-22 确认；P0–P4 已完成并合并到 `beta`，已发布 `2.0.0-beta.1`–`2.0.0-beta.5`；当前进行正式 `2.0.0` 合并/发布准备，推送与发布时点待用户确认）
 
 ## 一、目标与范围
 
@@ -15,16 +15,16 @@
 4. 设计 `dev` 开发分支、`beta` 预览分支与 `master` 正式发布分支的协作和 npm dist-tag 发布流程。
 5. 保持 CLI 对外命令、参数、模板生成结果和生成的用户项目模块格式不变。
 
-### 1.2 非目标
+### 1.2 非目标（规划时范围）
 
-- 不在本轮修改 `AGENTS.md`、任何源码、构建配置或工作流；本轮只新增规划文档与索引。
+> 说明：以下为规划阶段约束；实施阶段已按用户授权同步更新 `AGENTS.md`、CI/发布配置与相关文档，详见第四章与第五章。
+
 - 不修改、归档任何外部模板仓库，不改变 15 个启用模板/6 个淘汰模板/4 个低维护模板的既有治理结论。
 - 不把生成的用户项目强制迁移为 ESM；各模板仍按自身技术栈提供 CJS/ESM 配置（例如 Node 项目继续按模板的 `jsModuleType` 选择）。
-- 不在方案确认前创建 `dev`/`beta` 分支、不发布 npm beta/正式版本。
 
 ## 二、当前基线与漂移处理（P0 前置）
 
-### 2.1 仓库/发布状态（2026-12-22 只读核对）
+### 2.1 仓库/发布状态（迁移前基线，2026-12-22 只读核对）
 
 | 项目 | 现状 | 处理建议 |
 |---|---|---|
@@ -41,6 +41,8 @@
 2. 将本地 `master` 对齐到 `origin/master`（快进或 `git pull --rebase`，不 force）。
 3. 若 `bd08a11` 之后已有新的 Dependabot/发布提交，以最新 `origin/master` 为基线，不假设固定 SHA。
 4. 从最新 `origin/master` 创建 `dev`；仅在 P1–P4 验证后合并到 `beta` 预览，最后经确认合并回 `master`。
+
+> 当前状态（2026-12-28）：迁移前基线已演进；`master` 当前为 `4ba142e`（`v1.47.1` + 依赖/模板修复），`beta` 为 `ca1d550`（含 `v2.0.0-beta.5`），npm dist-tags 为 `latest=1.47.1`、`beta=2.0.0-beta.5`；正式 `2.0.0` 合并/发布待用户确认。
 
 ### 2.2 现有模板治理状态（保持不动）
 
@@ -147,7 +149,7 @@
 ### 4.1 分支模型（已确认：dev / beta / master）
 
 ```
-origin/master (正式，当前 bd08a11 / v1.47.0)
+origin/master (正式，迁移前基线 4ba142e / v1.47.1)
    └── dev (开发集成分支)
           ├── 特性/迁移小提交（按 P0–P4 推进）
           └── beta (预览分支，触发 beta 预发布)
@@ -159,25 +161,33 @@ origin/master (正式，当前 bd08a11 / v1.47.0)
 - **master**：正式发布分支；仅在 beta 验证通过且用户确认后合并，由 semantic-release 正式发布 major `2.0.0`。
 - 用户已确认采用 `dev` / `beta` / `master` 分支模型，并已从最新 `origin/master` 切出 `dev`。
 
-### 4.2 与现有发布配置/脚本的冲突点（待实施阶段修改）
+### 4.2 发布配置与脚本现状（已按 P0–P4 调整）
 
-- `.github/workflows/release.yml:2-5` 目前仅 `push master` + `workflow_dispatch`，且 `:37-46` 直接执行 `pnpm run release`；当前 master 推送会自动发布 `latest`（已观察到 v1.47.0）。
-- `release.config.mjs:1-43` 没有 `branches` 配置，plugins 包含 `@semantic-release/npm`（默认 `npmPublish: true`）。需要新增/确认 prerelease 分支策略（例如 semantic-release `branches: ['master', { name: 'beta', prerelease: true }]` 或单独 beta workflow + `dist-tag beta`），并确保 dev 不触发发布。
-- `.github/workflows/test.yml:3-5` 当前 `push`/`pull_request` 覆盖所有分支，适合 dev/beta PR 校验；需增加 Node 性能/版本矩阵（Node 22/24）和 Windows smoke（至少 CLI bin 测试）。
-- `package.json:20-35` 无 `check` 聚合脚本；建议实施时新增 `check`（typecheck/lint:check/test/build）供 PR/beta 使用，但本轮不修改。
+- `.github/workflows/release.yml` 触发条件为 `push master`、`push beta` 与 `workflow_dispatch`，使用 Node 26.13.1，并在执行 semantic-release 前运行 typecheck/lint/build/test；推送 `master` 会自动发布正式版并更新 `latest`，发布前须经用户确认。
+- `release.config.mjs` 已配置 `branches: ['master', { name: 'beta', prerelease: true }]`，插件包含 `@semantic-release/npm`（`npmPublish: true`）、changelog、github 与 git，确保 dev 不触发发布。
+- `.github/workflows/test.yml` 覆盖 `push`/`pull_request`/`workflow_dispatch`，包含 Node 22.18 / 24.11 测试矩阵与 Windows smoke，并运行 coverage。
+- `package.json` 已提供 `check` 聚合脚本（typecheck/lint:check/build/test/coverage）与 `packageManager`，供 PR/beta 使用。
 - 迁移前基线：`AGENTS.md:22-25` 曾写 Node >=18 / TypeScript CommonJS / tsup CJS；P4 已按用户授权同步更新为 ESM/Node 22.12.0 / tsup ESM。
-- 当前发布由 semantic-release 自动生成 release commit 并推回 master（`bd08a11` 即实例）；迁移期间必须避免直接把未确认的 dev 提交推 master。
+- 发布由 semantic-release 自动生成 release commit 并推回 master（`v1.47.1` release commit 为实例）；必须避免把未确认的 dev/beta 提交直接推 master。
 
 ### 4.3 发布/回滚策略
 
 - **beta 预发布**：`beta` 分支构建验证后，经用户授权由 workflow 以 prerelease tag（如 `beta`/`2.0.0-beta.x`）发布；安装验证 `npx cmyr-template-cli@beta --version` / 全局 `npm i -g cmyr-template-cli@beta`。
 - **正式发布**：`beta` 验证通过并获用户确认后合并 `master`，确认版本为 major `2.0.0`，monitor Test/Release/Push 工作流至终态；不得把 beta 提交直接 force 覆盖 master。
-- **回滚**：保留 `1.47.0`/`1.x` 作为稳定版；若 2.0.0 在 beta 出问题，在 beta 分支修复并重发下一个 prerelease；若正式版出严重问题，`git revert` 相关迁移提交并按 semantic-release 发布修复版本，必要时修正 npm `latest` dist-tag 回退到 1.47.0（需用户操作确认）；禁止 force push 覆盖公开历史。
+- **回滚**：保留 `1.47.0`/`1.47.1` 作为稳定版；若 2.0.0 在 beta 出问题，在 beta 分支修复并重发下一个 prerelease；若正式版出严重问题，`git revert` 相关迁移提交并按 semantic-release 发布修复版本，必要时修正 npm `latest` dist-tag 回退到 `1.47.1`（需用户操作确认）；禁止 force push 覆盖公开历史。
 - **发布门禁**：PR 独立 `code-reviewer` Review Gate Pass + CI 全绿（lint/typecheck/test/build、Node 矩阵、Windows smoke、npm pack 验证）+ 用户确认。
+
+### 4.4 2.0.0 用户升级说明
+
+- **环境要求**：升级到 Node.js >= 22.12.0；`package.json` 的 `engines.node` 已提升。
+- **CLI 变化**：发布包改为 ESM（`type: module`），旧版 CJS 产物/调用方式不再兼容；`ct`、`ct create`、`ct ai-update` 命令与参数保持既有用法。
+- **生成项目**：模板生成结果仍按各模板自身技术栈决定 CJS/ESM，不强制迁移已有或新生成的用户项目。
+- **验证建议**：安装后执行 `ct --version` / `ct --help`，并确认生成项目所需 Node 版本与模板配置。
+- **回滚**：如暂不适合升级，可继续使用 1.47.1（`latest` 或锁定版本）；正式版严重问题通过 revert + 新补丁版本修复，必要时由用户确认调整 `latest` dist-tag。
 
 ## 五、分阶段实施计划
 
-> 说明：以下阶段为实施路线，**本轮仅落档，不执行**；每阶段独立小提交，Review Gate 后合入 dev；P1/P2 可分别作为原子提交，但在进入 beta 预览前必须合并完成并做集成 smoke。
+> 说明：以下阶段为实施路线，**P0–P4 已完成并合并至 beta，已发布 `2.0.0-beta.1`–`2.0.0-beta.5`**；当前处于 P5 正式 `2.0.0` 合并/发布准备阶段，推送与发布时点待用户确认。每阶段独立小提交，Review Gate 后合入 dev；P1/P2 可分别作为原子提交，但在进入 beta 预览前必须合并完成并做集成 smoke。
 
 | 阶段 | 范围 | 前置 | 验收标准 | 估算 | 风险/回滚 | 需用户确认 |
 |---|---|---|---|---|---|---|
@@ -186,11 +196,15 @@ origin/master (正式，当前 bd08a11 / v1.47.0)
 | **P2 plop 4 与生成流程适配** | `plop` 2.7.6→4.0.5、`@types/inquirer` 匹配；`src/plopfile.ts:17` `export default`；`src/index.ts:28-34` `Plop.launch`/configPath 适配；`ct create` 全流程 smoke（含模板选择、AI 交互、生成项目目录） | P1；确定 plop 4 兼容 API | 本地 `ct create`/`node dist/index.js create` 能完成至少 1 个模板生成；生成的 Node/Vue/Python 等模板文件仍符合各自格式；Windows 路径验证 | 0.5–1 人日（M） | 中-高；plop 4 API/生成器差异，必要时先在 dev 保留回滚提交并对比生成结果 | 是否同步升级 plop 依赖及相关工具 |
 | **P3 工具链大版本升级** | ESLint 10 + `eslint-config-cmyr` 兼容版本 + `typescript-eslint`；Vitest 5 + coverage-v8 5 配对；清理 `pnpm-workspace.yaml` 失效 override；TS 6 补丁 vs TS 7 暂缓策略；semantic-release 大版本/ora 等按用户确认 | P1/P2 在 dev 基线稳定；先锁定 peer 兼容组合 | lint 0 error、typecheck 通过、test/coverage 通过、build 通过；无多余 override；锁文件可复现 | 1–2 人日（M） | 中；大版本组合破坏可拆分提交逐项 revert；TS7 暂缓需 ignore/人工 gate | TS 7 暂缓策略、是否升级 ora/semantic-release 插件 |
 | **P4 测试、CI、文档与模板回归** | 补 CLI 入口/plopfile/E2E smoke；Node 22.18+/24.11+ CI 矩阵与 Windows smoke；`package.json` `check` 脚本/`packageManager`；README/AGENTS/CLAUDE 同步（Node/ESM/构建说明）；`docs/plan.md` 指针更新；`npm pack` 验证；模板生成兼容回归 | P1–P3 | CI 多 Node 版本、Windows/本地 smoke、npm pack 均通过；文档无过期 Node/CJS 描述；Review Gate Pass | 0.5–1 人日（M） | 低-中；文档/CI 改动可独立提交 | 是否增加 coverage 阈值/Windows CI 成本 |
-| **P5 beta 发布验证与 major 发布** | 配置 beta 预发布 workflow/dist-tag；合并 dev→beta，发布并验证 `@beta`；npx/全局安装/ct create 冒烟；用户确认后合并 master，发布 `2.0.0`；监控全部 workflow；必要时修复/回滚 | P0–P4 全部通过 + 用户明确确认 + beta 验证 | beta/正式 npm 包可安装、CLI 可运行、模板生成正常；所有触发 CI success；无 force/绕钩子 | 0.5–1 人日（M） | 高影响（发布不可逆）；保留 1.47.0 tag/回滚方案；先 beta 再 latest | 允许 npm beta 发布、正式 major 发布时点 |
+| **P5 beta 发布验证与 major 发布** | 配置 beta 预发布 workflow/dist-tag（已完成）；合并 dev→beta，发布并验证 `@beta`（已完成，beta.1–beta.5）；npx/全局安装/ct create 冒烟（已完成）；用户确认后合并 master，发布 `2.0.0`（待确认）；监控全部 workflow；必要时修复/回滚 | P0–P4 全部通过 + 用户明确确认 + beta 验证 | beta/正式 npm 包可安装、CLI 可运行、模板生成正常；所有触发 CI success；无 force/绕钩子 | 0.5–1 人日（M） | 高影响（发布不可逆）；保留 1.47.0 tag/回滚方案；先 beta 再 latest | 允许 npm beta 发布、正式 major 发布时点 |
 
 **总估算：约 3.25–6.5 人日（整体 M-L；主要变量在 plop 4 API 适配与 ESLint/Vitest 大版本组合）。**
 
-## 六、待用户裁定项
+## 六、裁定项记录（规划时列出，已确认）
+
+> 说明：以下 1–9 项为规划阶段待裁定记录，均已按实施结果确认；当前剩余待确认项仅为正式 `2.0.0` 合并/推送/发布时点与门禁安排。
+>
+> 已确认结论摘要：采用 `dev` / `beta` / `master` 分支模型；目标版本 `2.0.0`；允许 beta dist-tag 预发布；发布包 `Node >=22.12.0` + ESM `.js` 产物；TS 7 暂缓；P3 纳入 ora 10 与 semantic-release 26（`@types/inquirer` 保持 9.x 兼容 plop 4）；P4 已更新模板注入依赖；Spring Boot 模板已重命名并保留旧名别名。
 
 1. **分支命名与流转**：采用 `dev` + `beta` + `master`（推荐），还是 `dev` + `release/beta`/其他命名？`dev`/`beta` 是否从最新 `master`（`bd08a11` / v1.47.0）切出？
 2. **目标版本号**：是否确认本次迁移为 major **2.0.0**？还是先 1.x minor 分批、最后 2.0.0？
@@ -204,8 +218,8 @@ origin/master (正式，当前 bd08a11 / v1.47.0)
 
 ## 七、验证与评审清单
 
-- [ ] 方案获用户确认后，P0 先同步 `origin/master`（`bd08a11`/v1.47.0）并创建分支。
-- [ ] 每个阶段独立提交（中文 Conventional Commits），先通过本地 `pnpm` 质量门与独立 `code-reviewer` Review Gate。
-- [ ] ESM 阶段验收：产物无 CJS `require`、`node dist/index.js` 可运行、`ct create` 完整冒烟、`npm pack` 可安装、Node 22.18+/24.11+ & Windows 兼容。
+- [x] 方案获用户确认后，P0 先同步 `origin/master`（`bd08a11`/v1.47.0）并创建分支。
+- [x] 每个阶段独立提交（中文 Conventional Commits），先通过本地 `pnpm` 质量门与独立 `code-reviewer` Review Gate。
+- [x] ESM 阶段验收：产物无 CJS `require`、`node dist/index.js` 可运行、`ct create` 完整冒烟、`npm pack` 可安装、Node 22.18+/24.11+ & Windows 兼容。
 - [ ] beta 预览验证通过并获用户确认后才合并 master 发布 2.0.0；所有 push 触发的 CI/Release 工作流监控至终态。
-- [ ] 出现阻塞时按阶段 revert/修复，不 force push，不绕过发布/审查门禁。
+- [x] 出现阻塞时按阶段 revert/修复，不 force push，不绕过发布/审查门禁。
