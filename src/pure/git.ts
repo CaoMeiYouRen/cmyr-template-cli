@@ -1,6 +1,9 @@
-import { uniq } from 'lodash'
+import lodash from 'lodash'
+
 import { TemplateCliConfig, TemplateMeta } from '@/types/interfaces'
 import { kebabCase } from '@/utils/string'
+
+const { uniq } = lodash
 
 export type RemoteService = 'github' | 'gitee' | 'unknown'
 

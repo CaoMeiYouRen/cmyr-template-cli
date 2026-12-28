@@ -1,13 +1,14 @@
 import path from 'path'
-import ora from 'ora'
 import fs from 'fs-extra'
 import JSON5 from 'json5'
-import acorn from 'acorn'
-import walk from 'acorn-walk'
-import { cloneDeep, merge } from 'lodash'
+import * as acorn from 'acorn'
+import * as walk from 'acorn-walk'
+import lodash from 'lodash'
+import ora from '@/utils/spinner'
+
 import { PACKAGE_MANAGER } from '@/config/env'
-import { COMMON_DEPENDENCIES, NODE_DEPENDENCIES } from '@/utils/dependencies'
-import { copyFilesFromTemplates, removeFiles } from '@/utils/files'
+import { resolveInjectedDependencyVersion } from '@/utils/dependencies'
+import { copyTemplateFile, removeFiles } from '@/utils/files'
 import { asyncExec } from '@/utils/exec'
 import { readPackageJson, updatePackageJson } from '@/utils/package-json'
 import { InitAnswers, IPackage, ProjectInfo } from '@/types/interfaces'
@@ -18,11 +19,12 @@ import { getTemplateMeta } from '@/utils/template'
 import { sortKey } from '@/pure/common'
 import { NODE_INDEX_URL, NODEJS_URLS } from '@/utils/constants'
 
+const { cloneDeep, merge } = lodash
+
 export async function installNpmPackages(projectPath: string) {
     const loading = ora('正在安装依赖……').start()
     try {
-        const files = ['.npmrc']
-        await copyFilesFromTemplates(projectPath, files)
+        await copyTemplateFile(projectPath, 'npmrc', '.npmrc')
         await asyncExec(`${PACKAGE_MANAGER} i`, {
             cwd: projectPath,
         })
@@ -37,12 +39,13 @@ export async function initCommonDependencies(projectPath: string, answers: InitA
     const loading = ora('正在初始化 常见依赖……').start()
     try {
         const { commonDependencies = [] } = answers
+        const templateMeta = getTemplateMeta(answers.template)
         const pkg: IPackage = await readPackageJson(projectPath)
         const dependencies: Record<string, string> = Object.fromEntries(
             await Promise.all(
                 commonDependencies.map(async (name) => [
                     name,
-                    `^${await getNpmPackageVersion(name)}`,
+                    resolveInjectedDependencyVersion(name, templateMeta) ?? `^${await getNpmPackageVersion(name)}`,
                 ]),
             ),
         )
@@ -50,10 +53,10 @@ export async function initCommonDependencies(projectPath: string, answers: InitA
             await Promise.all(
                 commonDependencies
                     .map((name) => `@types/${name}`)
-                    .filter((name) => COMMON_DEPENDENCIES?.devDependencies?.[name] || NODE_DEPENDENCIES?.devDependencies?.[name])
+                    .filter((name) => resolveInjectedDependencyVersion(name, templateMeta))
                     .map(async (name) => [
                         name,
-                        `^${await getNpmPackageVersion(name)}`,
+                        resolveInjectedDependencyVersion(name, templateMeta) ?? `^${await getNpmPackageVersion(name)}`,
                     ]),
             ),
         )

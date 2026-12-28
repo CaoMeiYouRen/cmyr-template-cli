@@ -36,7 +36,13 @@
 
 ## 依赖要求
 
--   node >=18
+-   node >=22.12.0（开发/CI 需 Node 22.18+ 或 24.11+）
+
+## 2.0.0 重要变更
+
+- CLI 运行时与构建迁移为 ESM，发布包要求 **Node.js >= 22.12.0**；旧版 CJS 产物与调用方式不再兼容。
+- CLI 命令（`ct`、`ct create`、`ct ai-update`）与既有模板生成流程保持兼容；生成的用户项目仍按模板自身技术栈决定 CJS/ESM，不强制迁移。
+- 升级前请确认 Node.js 版本，并参考 [CJS → ESM 与大版本工具链迁移方案](docs/plans/cjs-to-esm-migration.md)。
 
 ## 安装
 

@@ -1,5 +1,8 @@
-import { cloneDeep } from 'lodash'
+import lodash from 'lodash'
+
 import { IPackage } from '@/types/interfaces'
+
+const { cloneDeep } = lodash
 
 export interface WorkflowPlan {
     filesToCopy: string[]

@@ -19,10 +19,10 @@
 
 ## 技术栈
 
-- **语言**: TypeScript (CommonJS)
-- **运行时**: Node.js >= 18
+- **语言**: TypeScript (ESM)
+- **运行时**: Node.js >= 22.12.0（开发/CI 使用 22.18+ 或 24.11+；发布工作流使用 26.13+）
 - **包管理器**: pnpm
-- **构建工具**: tsup (CJS 输出)
+- **构建工具**: tsup (ESM 输出)
 - **测试框架**: vitest
 - **代码规范**: eslint-config-cmyr
 - **主要依赖**: plop, inquirer, ejs, fs-extra, ora, axios, lodash

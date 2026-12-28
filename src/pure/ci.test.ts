@@ -3,6 +3,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { adjustDependabotConfig, adjustMergifyConfig, buildWorkflowPlan, shouldRemoveDependabot, DependabotConfig, MergifyConfig } from './ci'
 import { IPackage } from '@/types/interfaces'
+import { getCurrentDir } from '@/utils/path'
 
 describe('buildWorkflowPlan', () => {
     it('includes release workflow when semantic release enabled', () => {
@@ -19,7 +20,7 @@ describe('buildWorkflowPlan', () => {
         const plan = buildWorkflowPlan({ isInitSemanticRelease: true })
         expect(plan.filesToCopy).not.toContain('.github/workflows/todo.yml')
         expect(plan.filesToRemove).toContain('.github/workflows/todo.yml')
-        expect(fs.existsSync(path.resolve(__dirname, '../../templates/.github/workflows/todo.yml'))).toBe(false)
+        expect(fs.existsSync(path.join(getCurrentDir(import.meta.url), '../../templates/.github/workflows/todo.yml'))).toBe(false)
     })
 })
 

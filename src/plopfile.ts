@@ -1,8 +1,7 @@
 import path from 'path'
-import { NodePlopAPI, ActionType } from 'plop'
-import { QuestionCollection } from 'inquirer'
+import type { NodePlopAPI, ActionType } from 'plop'
+import type { QuestionCollection } from 'inquirer'
 import fs from 'fs-extra'
-import ora from 'ora'
 import { __DEV__ } from './config/env'
 import { InitAnswers, AIProjectSuggestion, AIProjectSummary } from './types/interfaces'
 import { initProject } from './utils/utils'
@@ -13,8 +12,12 @@ import { getGitUserName } from './utils/git'
 import { getTemplateMeta } from './utils/template'
 import { kebabCase, lintMd } from './utils/string'
 import { getAIProjectSuggestion, getAIProjectSummary } from './utils/ai-api'
+import { getCurrentDir } from './utils/path'
+import ora from '@/utils/spinner'
 
-module.exports = function (plop: NodePlopAPI) {
+const currentDir = getCurrentDir(import.meta.url)
+
+export default function (plop: NodePlopAPI) {
     plop.setActionType('initProject', initProject)
     plop.setGenerator('create', {
         description: '草梅项目创建器',
@@ -236,7 +239,7 @@ module.exports = function (plop: NodePlopAPI) {
                     name: 'license',
                     message: '请选择开源协议',
                     async choices() {
-                        return fs.readdir(path.join(__dirname, '../templates/licenses/'))
+                        return fs.readdir(path.join(currentDir, '../templates/licenses/'))
                     },
                     default: 'MIT',
                     when(answers: InitAnswers) {

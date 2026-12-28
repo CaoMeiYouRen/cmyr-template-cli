@@ -1,15 +1,16 @@
 import path from 'path'
-import { Plop, run } from 'plop'
 import { Command } from 'commander'
 import minimist from 'minimist'
 import fs from 'fs-extra'
 import { loadTemplateCliConfig } from './utils/config'
 import { aiUpdateCommand } from './commands/ai-update'
+import { getCurrentDir } from './utils/path'
 
 const program = new Command('ct')
     .description('草梅项目创建器')
 
-const pkg = fs.readJSONSync(path.join(__dirname, '../package.json'))
+const currentDir = getCurrentDir(import.meta.url)
+const pkg = fs.readJSONSync(path.join(currentDir, '../package.json'))
 program.version(pkg?.version || '1.0.0', '-v, --version')
 
 const args = process.argv.slice(2)
@@ -24,14 +25,17 @@ program.option('-d, --debug', 'debug')
 
 const create = new Command('create')
     .description('创建项目')
-    .action(() => {
-        Plop.launch({
+    .action(async () => {
+        // 先完成 argv 归一化再动态加载 plop，确保 plop 读取到默认 create 命令
+        const { Plop, run } = await import('plop')
+        Plop.prepare({
             cwd: argv.cwd,
-            configPath: path.resolve(__dirname, './plopfile.js'),
-            require: argv.require,
+            configPath: path.resolve(currentDir, './plopfile.js'),
+            preload: argv.preload || [],
             completion: argv.completion,
-        }, (env) => run(env, undefined, true),
-        )
+        }, (env) => {
+            Plop.execute(env, (preparedEnv) => run(preparedEnv, undefined, true))
+        })
     })
 
 program.addCommand(create)

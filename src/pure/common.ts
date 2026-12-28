@@ -1,4 +1,7 @@
-import { sortBy } from 'lodash'
+import lodash from 'lodash'
+
+const { sortBy } = lodash
+
 
 /**
  * 转义 markdown/ejs 环境可能需要的文本，避免下划线与连字符被误解析。

@@ -3,7 +3,7 @@ import { defineConfig, Options } from 'tsup'
 const tsupOptions: Options = {
     platform: 'node', // 目标平台
     entry: ['src/index.ts', 'src/plopfile.ts'],
-    format: ['cjs'],
+    format: ['esm'],
     outExtension({ format }) {
         switch (format) {
             case 'cjs':
@@ -13,7 +13,7 @@ const tsupOptions: Options = {
                 }
             case 'esm':
                 return {
-                    js: '.mjs',
+                    js: '.js',
                     dts: '.d.ts',
                 }
             case 'iife':

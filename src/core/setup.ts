@@ -1,14 +1,15 @@
 /* eslint-disable max-lines */
 import path from 'path'
-import ora from 'ora'
 import fs from 'fs-extra'
 import JSON5 from 'json5'
-import acorn from 'acorn'
-import walk from 'acorn-walk'
-import { cloneDeep, merge } from 'lodash'
+import * as acorn from 'acorn'
+import * as walk from 'acorn-walk'
+import lodash from 'lodash'
+import ora from '@/utils/spinner'
+
 import { PACKAGE_MANAGER } from '@/config/env'
-import { COMMON_DEPENDENCIES, NODE_DEPENDENCIES } from '@/utils/dependencies'
-import { copyFilesFromTemplates, removeFiles } from '@/utils/files'
+import { resolveInjectedDependencyVersion } from '@/utils/dependencies'
+import { copyFilesFromTemplates, copyTemplateFile, removeFiles } from '@/utils/files'
 import { asyncExec } from '@/utils/exec'
 import { readPackageJson, updatePackageJson } from '@/utils/package-json'
 import { InitAnswers, IPackage, ProjectInfo } from '@/types/interfaces'
@@ -19,11 +20,12 @@ import { getTemplateMeta } from '@/utils/template'
 import { sortKey } from '@/pure/common'
 import { NODE_INDEX_URL, NODEJS_URLS } from '@/utils/constants'
 
+const { cloneDeep, merge } = lodash
+
 export async function installNpmPackages(projectPath: string) {
     const loading = ora('正在安装依赖……').start()
     try {
-        const files = ['.npmrc']
-        await copyFilesFromTemplates(projectPath, files)
+        await copyTemplateFile(projectPath, 'npmrc', '.npmrc')
         await asyncExec(`${PACKAGE_MANAGER} i`, {
             cwd: projectPath,
         })
@@ -38,12 +40,13 @@ export async function initCommonDependencies(projectPath: string, answers: InitA
     const loading = ora('正在初始化 常见依赖……').start()
     try {
         const { commonDependencies = [] } = answers
+        const templateMeta = getTemplateMeta(answers.template)
         const pkg: IPackage = await readPackageJson(projectPath)
         const dependencies: Record<string, string> = Object.fromEntries(
             await Promise.all(
                 commonDependencies.map(async (name) => [
                     name,
-                    `^${await getNpmPackageVersion(name)}`,
+                    resolveInjectedDependencyVersion(name, templateMeta) ?? `^${await getNpmPackageVersion(name)}`,
                 ]),
             ),
         )
@@ -51,10 +54,10 @@ export async function initCommonDependencies(projectPath: string, answers: InitA
             await Promise.all(
                 commonDependencies
                     .map((name) => `@types/${name}`)
-                    .filter((name) => COMMON_DEPENDENCIES?.devDependencies?.[name] || NODE_DEPENDENCIES?.devDependencies?.[name])
+                    .filter((name) => resolveInjectedDependencyVersion(name, templateMeta))
                     .map(async (name) => [
                         name,
-                        `^${await getNpmPackageVersion(name)}`,
+                        resolveInjectedDependencyVersion(name, templateMeta) ?? `^${await getNpmPackageVersion(name)}`,
                     ]),
             ),
         )
@@ -357,7 +360,7 @@ export async function initEslint(projectPath: string, answers: InitAnswers) {
 
         const devDependencies: Record<string, string | undefined> = {
             'cross-env': '^10.0.0',
-            eslint: '^9.34.0',
+            eslint: '^10.17.0',
             '@typescript-eslint/eslint-plugin': undefined,
             '@typescript-eslint/parser': undefined,
         }
@@ -367,7 +370,7 @@ export async function initEslint(projectPath: string, answers: InitAnswers) {
         if (templateMeta?.language === 'vue') {
             Object.assign(devDependencies, {
                 '@vue/eslint-config-typescript': undefined,
-                'eslint-plugin-vue': `^${await getNpmPackageVersion('eslint-plugin-vue')}`,
+                'eslint-plugin-vue': '^10.14.0',
             })
             extnames.push('vue')
             eslintType = 'eslint-config-cmyr/vue'
@@ -375,7 +378,8 @@ export async function initEslint(projectPath: string, answers: InitAnswers) {
             extnames.push('jsx', 'tsx')
             eslintType = 'eslint-config-cmyr/react'
             Object.assign(devDependencies, {
-                'eslint-plugin-react': `^${await getNpmPackageVersion('eslint-plugin-react')}`,
+                '@eslint-react/eslint-plugin': '^5.30.9',
+                'eslint-plugin-react': undefined,
             })
         }
         const pkgData: IPackage = {
@@ -386,7 +390,7 @@ export async function initEslint(projectPath: string, answers: InitAnswers) {
             devDependencies: {
                 ...pkg?.devDependencies,
                 ...devDependencies,
-                'eslint-config-cmyr': `^${await getNpmPackageVersion('eslint-config-cmyr')}`,
+                'eslint-config-cmyr': '^3.0.0',
             },
         }
 
