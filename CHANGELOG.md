@@ -1,5 +1,23 @@
 # cmyr-template-cli
 
+# [2.0.0](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v1.47.1...v2.0.0) (2026-12-28)
+
+
+### ✨ 新功能
+
+* **deps:** 升级 ESLint 10、Vitest 5 与工具链依赖 ([99fc39a](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/99fc39a))
+* **deps:** 升级 plop 4 并适配 ESM plopfile ([dcbef74](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/dcbef74))
+* **deps:** 更新模板注入依赖与 CI 矩阵并同步模板命名 ([eba743e](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/eba743e))
+
+
+### 🐛 Bug 修复
+
+* **cli:** 统一 ora spinner 管理，消除嵌套并发告警 ([b941b2c](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/b941b2c))
+* **deps:** 将 vite 安全升级同步到 ESM 2.0 分支 ([6e0570b](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/6e0570b))
+* **templates:** 修复 npm 打包缺失 .npmrc 模板 ([ff1740e](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/ff1740e))
+* **templates:** 修复 vitest 模板与 Docker 模板依赖 ([b6b490d](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/b6b490d))
+* **templates:** 对齐 Spring Boot 模板名与 Java 21 ([2c88f94](https://github.com/CaoMeiYouRen/cmyr-template-cli/commit/2c88f94))
+
 # [2.0.0-beta.5](https://github.com/CaoMeiYouRen/cmyr-template-cli/compare/v2.0.0-beta.4...v2.0.0-beta.5) (2026-12-23)
 
 
