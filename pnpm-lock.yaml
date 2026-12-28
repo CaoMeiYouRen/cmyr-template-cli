@@ -103,8 +103,8 @@ importers:
         specifier: ^11.0.0
         version: 11.0.4
       '@types/inquirer':
-        specifier: ^9.0.10
-        version: 9.0.10
+        specifier: ^10.0.0
+        version: 10.0.0(@types/node@26.6.12)
       '@types/lodash':
         specifier: ^4.17.24
         version: 4.17.28
@@ -1225,6 +1225,10 @@ packages:
 
   '@types/fs-extra@11.0.4':
     resolution: {integrity: sha512-yTbItCNreRooED33qjunPthRcSjERP1r4MqCZc7wv0u2sUkzTFp45tgUfS5+r7FrZPdmCCNflLhVSP/o+SemsQ==}
+
+  '@types/inquirer@10.0.0':
+    resolution: {integrity: sha512-h1Y4dQCbTBrV3s6ITOi77IKZDqnnhSvOm6gC48VlJ1wd3Z33SUkrvbalwhfaC6OXrgZL0fNldv5+aty7+Z3Xhw==}
+    deprecated: This is a stub types definition. inquirer provides its own type definitions, so you do not need this installed.
 
   '@types/inquirer@9.0.10':
     resolution: {integrity: sha512-vFW2WbXwO9eZpRT5GJGFJ/shgyMNnYozmnjakt9jCQSS1lvqX8pZEQMjJ9RdDPct/YxwciQ8+V8OYn9euIrZDA==}
@@ -5231,6 +5235,12 @@ snapshots:
     dependencies:
       '@types/jsonfile': 6.1.4
       '@types/node': 26.6.12
+
+  '@types/inquirer@10.0.0(@types/node@26.6.12)':
+    dependencies:
+      inquirer: 9.3.8(@types/node@26.6.12)
+    transitivePeerDependencies:
+      - '@types/node'
 
   '@types/inquirer@9.0.10':
     dependencies:
